@@ -1,0 +1,154 @@
+const findRoute = (target, propertyKey) => {
+  for (const [path, route] of Object.entries(target.$routes)) {
+    for (const [method, value] of Object.entries(route)) {
+      if (propertyKey === value.propertyKey) {
+        return { path, method }
+      }
+    }
+  }
+}
+
+function After(mws = []) {
+  return (target, propertyKey, descriptor) => {
+    const route = findRoute(target, propertyKey)
+    if (route) {
+      for (let mw of mws) {
+        const { path, method } = route
+        target.$routes[path][method].middlewares.after.push(mw)
+      }
+      if (descriptor) {
+        return descriptor
+      }
+    } else {
+      console.error(`No existe un path definido para el método "${propertyKey}" de la clase "${target.constructor.name}".\nIntenta definir primero sus middlewares y después el path con los decoradores @All, @Get, @Post, @Put o @Delete.`)
+    }
+  }
+}
+
+function Before(mws = []) {
+  return (target, propertyKey, descriptor) => {
+    const route = findRoute(target, propertyKey)
+    if (route) {
+      for (let mw of mws) {
+        const { path, method } = route
+        target.$routes[path][method].middlewares.before.push(mw)
+      }
+      if (descriptor) {
+        return descriptor
+      }
+    } else {
+      console.error(`No existe un path definido para el método "${propertyKey}" de la clase "${target.constructor.name}".\nIntenta definir primero sus middlewares y después el path con los decoradores @All, @Get, @Post, @Put o @Delete.`)
+    }
+  }
+}
+
+const registerRoute = ({
+  path,
+  method,
+  target,
+  propertyKey,
+  descriptor
+}) => {
+  if (!target.hasOwnProperty('$routes')) {
+    target.$routes = {}
+  }
+  path = path || `/${propertyKey}`
+  if (!target.$routes.hasOwnProperty(path)) {
+    target.$routes[path] = {}
+  }
+  target.$routes[path][method] = {
+    propertyKey,
+    callback: descriptor?.value,
+    middlewares: {
+      after: [],
+      before: []
+    }
+  }
+}
+
+function Get(path) {
+  return (target, propertyKey, descriptor) => {
+    registerRoute({
+      path,
+      method: 'get',
+      target,
+      propertyKey,
+      descriptor
+    })
+    return descriptor
+  }
+}
+
+function Post(path) {
+  return (target, propertyKey, descriptor) => {
+    registerRoute({
+      path,
+      method: 'post',
+      target,
+      propertyKey,
+      descriptor
+    })
+    return descriptor
+  }
+}
+
+function Put(path) {
+  return (target, propertyKey, descriptor) => {
+    registerRoute({
+      path,
+      method: 'put',
+      target,
+      propertyKey,
+      descriptor
+    })
+    return descriptor
+  }
+}
+
+function Delete(path) {
+  return (target, propertyKey, descriptor) => {
+    registerRoute({
+      path,
+      method: 'delete',
+      target,
+      propertyKey,
+      descriptor
+    })
+    return descriptor
+  }
+}
+
+function All(path) {
+  return (target, propertyKey, descriptor) => {
+    registerRoute({
+      path,
+      method: 'all',
+      target,
+      propertyKey,
+      descriptor
+    })
+    return descriptor
+  }
+}
+
+function View(path, args = {}) {
+  return (target, propertyKey) => {
+    Get(path)(target, propertyKey, {
+      value: function ({ body, params, query, session }, res) {
+        const view = this[propertyKey]
+        res.render(view, { body, params, query, session, ...args })
+      }
+    })
+  }
+}
+
+export {
+  After,
+  Before,
+  Get,
+  Post,
+  Put,
+  Delete,
+  All,
+  View
+}

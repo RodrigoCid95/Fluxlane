@@ -1,0 +1,59 @@
+{
+	"name": "fluxlane",
+	"version": "1.0.0",
+	"main": "lib/index.js",
+	"types": "index.d.ts",
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"default": "./lib/index.js"
+		},
+		"./server": {
+			"types": "./server.d.ts",
+			"default": "./lib/index.js"
+		},
+		"./http": {
+			"types": "./http.d.ts",
+			"default": "./lib/index.js"
+		},
+		"./sockets": {
+			"types": "./sockets.d.ts",
+			"default": "./lib/index.js"
+		},
+		"./workers": {
+			"types": "./workers.d.ts",
+			"default": "./lib/index.js"
+		}
+	},
+	"bin": {
+		"fxl": "lib/index.js"
+	},
+	"scripts": {
+		"start": "node ."
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/RodrigoCid95/Fluxlane.git"
+	},
+	"bugs": {
+		"url": "https://github.com/RodrigoCid95/Fluxlane/issues"
+	},
+	"homepage": "https://github.com/RodrigoCid95/Fluxlane/wiki",
+	"keywords": [
+		"framework",
+		"backend",
+		"express",
+		"socket.io",
+		"mvc"
+	],
+	"author": "Rodrigo Cid <rodrigocid95@gmail.com>",
+	"license": "MIT",
+	"dependencies": {
+		"@types/express": "^4.17.21",
+		"@types/express-session": "^1.18.1",
+		"@types/node": "^22.13.9",
+		"esbuild": "^0.28.1",
+		"inquirer": "^12.4.2",
+		"socket.io": "^4.8.1"
+	}
+}

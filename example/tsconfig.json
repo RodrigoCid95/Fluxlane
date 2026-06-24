@@ -1,0 +1,40 @@
+{
+	"compilerOptions": {
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"experimentalDecorators": true,
+		"emitDecoratorMetadata": true,
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"sourceMap": true,
+		"skipLibCheck": true,
+		"strictNullChecks": true,
+		"strictFunctionTypes": false,
+		"strictPropertyInitialization": false,
+		"esModuleInterop": true,
+		"allowSyntheticDefaultImports": true,
+		"paths": {
+			"config": [
+				"./config"
+			],
+			"libraries": [
+				"./libraries"
+			],
+			"services": [
+				"./services"
+			],
+			"types": [
+				"./types"
+			]
+		}
+	},
+	"include": [
+		"**/*.ts",
+		"**/*.d.ts"
+	],
+	"exclude": [
+		"dist",
+		"node_modules"
+	]
+}
