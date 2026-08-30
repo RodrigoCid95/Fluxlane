@@ -30,8 +30,7 @@
 		],
 		"boot": "manual",
 		"resources": [
-			"views",
-			"data.db"
+			"views"
 		],
 		"loader": {
 			".sql": "text"
@@ -45,6 +44,6 @@
 		"@types/express-socket.io-session": "^1.3.9",
 		"@types/node": "^22.13.9",
 		"@types/uuid": "^9.0.8",
-		"fluxlane": "file:../package"
+		"fluxlane": "1.0.0"
 	}
 }
