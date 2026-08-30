@@ -38,7 +38,7 @@ function initHttpServer({ onMessage = console.log } = {}) {
     app.use(middleware)
   }
   if (pathsPublic) {
-    pathsPublic.forEach(({ route, dir }) => app.use(route, express.static(dir)))
+    pathsPublic.forEach(({ route, dir, options }) => app.use(route, express.static(dir, options)))
   }
   if (engineTemplates) {
     app.engine(engineTemplates.ext, engineTemplates.callback)

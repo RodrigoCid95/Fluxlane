@@ -1,6 +1,6 @@
 {
 	"name": "fluxlane-monorepo",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"private": true,
 	"workspaces": [
 		"package",
@@ -12,5 +12,9 @@
 		"start:example": "npm run start --workspace=example",
 		"init:example": "npm run init --workspace=example"
 	},
-	"packageManager": "npm@12.0.2"
+	"packageManager": "npm@12.0.2",
+	"allowScripts": {
+		"sqlite3@6.0.1": true,
+		"esbuild@0.28.2": true
+	}
 }

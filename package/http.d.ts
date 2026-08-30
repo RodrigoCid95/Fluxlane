@@ -1,5 +1,5 @@
 import type * as express from 'express'
-import type BodyParser from 'body-parser'
+import type * as core from 'express-serve-static-core'
 import type { Server } from 'node:net'
 
 declare global {
@@ -7,11 +7,18 @@ declare global {
     /**
      * The object of an express.js response.
      */
-    type Response = express.Response
+    type Response<ResBody = any, Locals extends Record<string, any> = Record<string, any>> = express.Response<ResBody, Locals>
     /**
      * The object of an express.js request.
      */
-    interface Request<S = {}> extends express.Request {
+    interface Request<
+      S = {},
+      P = core.ParamsDictionary,
+      ResBody = any,
+      ReqBody = any,
+      ReqQuery = core.Query,
+      Locals extends Record<string, any> = Record<string, any>
+    > extends express.Request<P, ResBody, ReqBody, ReqQuery, Locals> {
       session: express.Request['session'] & Partial<S>
     }
     type ResponseError = {
@@ -19,8 +26,8 @@ declare global {
       message: string
       stack?: string
     }
-    type ErrorMiddleware = (error?: ResponseError, req?: Request, res?: FXLHTTP.Response, next?: Next) => void
-    type Middleware = (req?: FXLHTTP.Request, res?: FXLHTTP.Response, next?: Next) => void
+    type ErrorMiddleware<S = {}> = (error: ResponseError, req: Request<S>, res: FXLHTTP.Response, next: Next) => unknown
+    type Middleware<S = {}> = (req: FXLHTTP.Request<S>, res: FXLHTTP.Response, next: Next) => unknown
     interface Middlewares<C = any> {
       before?: Array<keyof C | FXLHTTP.Middleware>
       after?: Array<keyof C | FXLHTTP.Middleware>
@@ -45,6 +52,11 @@ declare global {
        * @type {string}
        */
       dir: string
+      /**
+       * Options passed to express.static(). Use `dotfiles: 'allow'` when a
+       * public route intentionally exposes a dot-directory such as .well-known.
+       */
+      options?: Parameters<typeof express.static>[1]
     }
     /**
      * Options for development.
@@ -61,11 +73,11 @@ declare global {
     }
     type Config = {
       createServer?: (app: express.Express) => Server
-      middlewares?: any[]
+      middlewares?: express.RequestHandler[]
       /**
        * Configuration for body parser.
        */
-      optionsUrlencoded?: BodyParser.OptionsUrlencoded
+      optionsUrlencoded?: Parameters<typeof express.urlencoded>[0]
       /**
        * Set up a templating engine.
        */

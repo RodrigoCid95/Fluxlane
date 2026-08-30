@@ -183,11 +183,11 @@ module.exports = async (config, log) => {
   fs.writeFileSync(process.env.npm_package_json, JSON.stringify(package, null, '\t'))
   if (mods.includes('http') && !dependenciesList.includes('express')) {
     log('Instalando ExpressJS ...')
-    install('express')
+    install('express@^5.2.1')
   }
   if (mods.includes('http') && !devDependenciesList.includes('@types/express')) {
     log('Instalando tipos de ExpressJS ...')
-    install('@types/express', true)
+    install('@types/express@^5.0.6', true)
   }
   if (mods.includes('sockets') && !dependenciesList.includes('socket.io')) {
     log('Instalando Socket.IO ...')

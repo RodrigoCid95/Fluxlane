@@ -48,8 +48,19 @@
 	],
 	"author": "Rodrigo Cid <rodrigocid95@gmail.com>",
 	"license": "MIT",
+	"engines": {
+		"node": ">=18"
+	},
+	"peerDependencies": {
+		"express": "^5.2.1"
+	},
+	"peerDependenciesMeta": {
+		"express": {
+			"optional": true
+		}
+	},
 	"dependencies": {
-		"@types/express": "^4.17.21",
+		"@types/express": "^5.0.6",
 		"@types/express-session": "^1.18.1",
 		"@types/node": "^22.13.9",
 		"esbuild": "^0.28.1",
