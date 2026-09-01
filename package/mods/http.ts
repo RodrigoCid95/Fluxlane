@@ -114,7 +114,7 @@ for (const controllerName of controllersName) {
             after.push(am.bind(controller))
           }
         }
-        const mids = [...before, callback.bind(controller), ...after]
+        const mids = [...before, callback, ...after]
         router[method](path, ...mids)
       }
     }

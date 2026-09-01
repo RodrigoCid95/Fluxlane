@@ -102,6 +102,11 @@ declare global {
       };
       pathsPublic?: PathPublic[]
       dev?: Dev
+      bodyParser?: {
+        json?: Parameters<typeof express.json>[0] | false
+        text?: Parameters<typeof express.text>[0] | false
+        raw?: Parameters<typeof express.raw>[0]
+      }
       /**
        * Port the server is listening on.
        * @type {number}

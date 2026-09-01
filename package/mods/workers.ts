@@ -5,6 +5,7 @@ import getLib from './libs'
 import getService from './services'
 
 declare const SINGLE_PROCESS: boolean
+declare const serializeError: (error: any) => WorkerError
 declare const getConfigs: any
 declare const clearConfigs: any
 declare const getLibraries: any
@@ -20,14 +21,6 @@ const responseEmitter = new EventEmitter()
     process.send({ id, result })
   }
 })
-
-function serializeError(error: any): WorkerError {
-  return {
-    message: error?.message || String(error),
-    stack: error?.stack,
-    code: error?.code
-  }
-}
 
 function resolveOk(data: any): WorkerResult {
   return { ok: true, data }

@@ -1,3 +1,6 @@
+import { onShutdown } from './shutdown.js'
+import { serializeError } from './errors.js'
+
 function initSocketsServer({ http, onError = console.error } = {}) {
   const SocketIO = require('socket.io')
   const getConfig = require('./modules/configs').default
@@ -52,7 +55,8 @@ function initSocketsServer({ http, onError = console.error } = {}) {
             if (reply) {
               reply({ data })
             }
-          } catch ({ message, stack }) {
+          } catch (err) {
+            const { message, stack } = serializeError(err)
             let error = { error: { message, stack } }
             if (events.onBeforeToResponse && reply) {
               error = await events.onBeforeToResponse({ error, socket, nameEvent })
@@ -75,6 +79,7 @@ function initSocketsServer({ http, onError = console.error } = {}) {
       })
     })
   }
+  onShutdown(() => new Promise(resolve => io.close(() => resolve())))
   return io
 }
 

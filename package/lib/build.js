@@ -31,20 +31,20 @@ module.exports = ({ mods, boot, resources = [], loader, outDir, omitAuto, single
     fs.cpSync(path.join(PWD, resource), path.join(outDir, resource), { recursive: true, force: true })
   }
   if (!omitAuto) {
-    const package = require(process.env.npm_package_json)
-    const packageName = package.name || 'fxl-server'
+    const pkg = require(process.env.npm_package_json)
+    const packageName = pkg.name || 'fxl-server'
     const main = 'main.js'
     const bin = {
       [packageName]: 'main.js'
     }
-    const version = package.version || '1.0.0'
-    const description = package.description || ''
+    const version = pkg.version || '1.0.0'
+    const description = pkg.description || ''
     const scripts = {
       start: `node .`
     }
-    const license = package.license || 'ISC'
+    const license = pkg.license || 'ISC'
     const newPackage = {
-      ...package,
+      ...pkg,
       name: packageName,
       main,
       bin,

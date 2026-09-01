@@ -12,7 +12,7 @@ OMIT_AUTO && IS_WORKERS && (module.exports.initWorkerServer = initWorkerServer)
 !OMIT_AUTO && ((() => {
   IS_WORKERS && (initWorkerServer(true))
   let log = (message: string) => console.log(message)
-  !IS_RELEASE && (log = (message: string) => process.send(message))
+  !IS_RELEASE && (log = (message: string) => { process.send?.(message) ?? console.log(message) })
   let http: any = undefined
   IS_HTTP && (http = initHttpServer({ onMessage: log }).http)
   IS_SOCKETS && initSocketsServer({ http, onError: log })

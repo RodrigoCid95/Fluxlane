@@ -30,8 +30,8 @@ module.exports = async (isDebugging = false) => {
     const { execFileSync } = require('node:child_process')
     execFileSync('npm', ['init', '-y'], { encoding: 'utf-8', cwd: process.cwd() })
   }
-  const package = require(packageJsonPath)
-  const { fxl = {} } = package
+  const pkg = require(packageJsonPath)
+  const { fxl = {} } = pkg
   let {
     omitAuto,
     boot,
@@ -43,7 +43,7 @@ module.exports = async (isDebugging = false) => {
   } = fxl
   const typeFlag = getFlag('mods') || getFlag('m')
   if (typeof typeFlag === 'string') {
-    const typeFiltered = typeFlag.split(',').filter(s => ['http', 'sockets', 'workers', 'cli'].includes(s))
+    const typeFiltered = typeFlag.split(',').filter(s => ['http', 'sockets', 'workers'].includes(s))
     if (typeFiltered.length > 0) {
       mods = typeFiltered
     }

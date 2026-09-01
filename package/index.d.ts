@@ -22,6 +22,21 @@ declare global {
   type ModelsModule = ServicesModule
   type Models<T extends keyof ServicesModule> = Services<T>
   function getFlag(name: string): string | boolean
+  const logger: {
+    debug: (...args: any[]) => void
+    info: (...args: any[]) => void
+    warn: (...args: any[]) => void
+    error: (...args: any[]) => void
+    setLevel: (level: 'debug' | 'info' | 'warn' | 'error' | 'silent') => void
+  }
+  class FluxError extends Error {
+    constructor(message: string, options?: { code?: string; status?: number; details?: any })
+    readonly isFluxError: true
+    code?: string
+    status: number
+    details?: any
+  }
+  function onShutdown(hook: (signal?: string) => void | Promise<void>): void
 }
 
 export { }

@@ -1,3 +1,5 @@
+import { onShutdown } from './shutdown.js'
+
 function initWorkerServer(isGlobal) {
   const crypto = require('node:crypto')
   const DEFAULT_TIMEOUT = 30000
@@ -27,6 +29,7 @@ function initWorkerServer(isGlobal) {
     const pending = new Map()
     const workersPath = path.join(__dirname, 'modules', 'workers.js')
     const child = fork(workersPath, process.argv)
+    onShutdown(() => { try { child.kill() } catch (_) {} })
     const rejectPending = (error) => {
       for (const { reject, timer } of pending.values()) {
         clearTimeout(timer)

@@ -1,3 +1,5 @@
+import { onShutdown } from './shutdown.js'
+
 function initHttpServer({ onMessage = console.log } = {}) {
   const routers = require('./modules/http').default
   const getConfig = require('./modules/configs').default
@@ -11,7 +13,8 @@ function initHttpServer({ onMessage = console.log } = {}) {
     pathsPublic,
     engineTemplates,
     optionsUrlencoded,
-    createServer
+    createServer,
+    bodyParser = {}
   } = getConfig('HTTP') || {}
   app.set('port', port)
   let externalIp = null
@@ -20,7 +23,12 @@ function initHttpServer({ onMessage = console.log } = {}) {
     if (dev.interfaceNetwork) {
       const inter = interfaces[dev.interfaceNetwork]
       if (inter) {
-        externalIp = inter.find(item => item.family == 'IPv4').address
+        const ipv4 = inter.find(item => item.family === 'IPv4' || item.family === 4)
+        if (ipv4) {
+          externalIp = ipv4.address
+        } else {
+          console.error(`\nLa interfaz de red "${dev.interfaceNetwork}" no tiene una dirección IPv4.`)
+        }
       } else {
         console.error(`\nLa interfaz de red "${dev.interfaceNetwork}" no existe!.\nSe pueden usar las siguientes interfaces:\n${Object.keys(interfaces).join(', ')}`)
       }
@@ -48,8 +56,9 @@ function initHttpServer({ onMessage = console.log } = {}) {
   if (events.afterConfig) {
     events.afterConfig(app)
   }
-  app.use(express.json())
-  app.use(express.text())
+  if (bodyParser.json !== false) app.use(express.json(bodyParser.json || undefined))
+  if (bodyParser.text !== false) app.use(express.text(bodyParser.text || undefined))
+  if (bodyParser.raw) app.use(express.raw(bodyParser.raw))
   for (const router of routers) {
     app.use(...router)
   }
@@ -70,12 +79,10 @@ function initHttpServer({ onMessage = console.log } = {}) {
   if (events.beforeStarting) {
     events.beforeStarting(app)
   }
-  process.on('SIGTERM', () => {
-    onMessage('SIGTERM signal received: closing HTTP server')
-    listen.close(() => {
-      onMessage('HTTP server closed')
-    })
-  })
+  onShutdown(() => new Promise(resolve => {
+    onMessage('Cerrando servidor HTTP...')
+    listen.close(() => { onMessage('Servidor HTTP cerrado'); resolve() })
+  }))
   return { http: server, app }
 }
 
