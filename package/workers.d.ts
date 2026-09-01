@@ -1,3 +1,5 @@
+import '.'
+
 declare global {
   namespace FXLWorkers {
     interface EventArgs<T = any> {
@@ -11,10 +13,17 @@ declare global {
       before?: Array<keyof C | FXLWorkers.Middleware>
       after?: Array<keyof C | FXLWorkers.Middleware>
     }
+    interface EventOptions<C = any> {
+      name: string
+      before?: Array<keyof C | FXLWorkers.Middleware>
+      after?: Array<keyof C | FXLWorkers.Middleware>
+      validate?: FluxValidator
+    }
   }
   function Middlewares<C = any>(mws?: FXLWorkers.Middlewares<C>): <T extends new (...args: any[]) => {}>(constructor: T) => void
   function After<C = any>(middleware: Array<keyof C | FXLWorkers.Middleware>): (target: Object, propertyKey: string) => void
   function Before<C = any>(middleware: Array<keyof C | FXLWorkers.Middleware>): (target: Object, propertyKey: string) => void
+  function Event<C = any>(options: FXLWorkers.EventOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
 }
 
 export { }

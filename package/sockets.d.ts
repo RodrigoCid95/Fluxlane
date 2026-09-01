@@ -59,6 +59,12 @@ declare global {
       before?: Array<keyof C | FXLSockets.Middleware>
       after?: Array<keyof C | FXLSockets.Middleware>
     }
+    interface EventOptions<C = any> {
+      name: string
+      before?: Array<keyof C | FXLSockets.Middleware>
+      after?: Array<keyof C | FXLSockets.Middleware>
+      validate?: FluxValidator
+    }
     interface EventArgs<T = any> {
       eventName: string
       data: T
@@ -69,6 +75,7 @@ declare global {
   function On(nameEvent: 'connect' | 'disconnect' | string): (target: Object, propertyKey: string) => void
   function After<C = any>(middleware: Array<keyof C | FXLSockets.Middleware>): (target: Object, propertyKey: string) => void
   function Before<C = any>(middleware: Array<keyof C | FXLSockets.Middleware>): (target: Object, propertyKey: string) => void
+  function Event<C = any>(options: FXLSockets.EventOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
   /**
    * Web socket.
    */

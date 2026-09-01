@@ -156,6 +156,46 @@ function Validate(validator) {
   }
 }
 
+function Endpoint(options = {}) {
+  return (target, propertyKey, descriptor) => {
+    const {
+      method = 'get',
+      path,
+      before = [],
+      after = [],
+      validate
+    } = options
+    const verb = String(method).toLowerCase()
+    if (!['get', 'post', 'put', 'delete', 'all'].includes(verb)) {
+      console.error(`@Endpoint: método "${method}" inválido en "${propertyKey}" de "${target.constructor.name}". Usa get, post, put, delete o all.`)
+      return descriptor
+    }
+    registerRoute({ path, method: verb, target, propertyKey, descriptor })
+    const route = findRoute(target, propertyKey)
+    const entry = target.$routes[route.path][route.method]
+    // before[] primero (compuerta)
+    for (const mw of before) entry.middlewares.before.push(mw)
+    // validate al final del before-chain (justo antes del handler)
+    if (validate) {
+      entry.middlewares.before.push(async (req, res, next) => {
+        try {
+          const result = await runValidation(validate, req.body)
+          if (!result.ok) {
+            return res.status(400).json({
+              error: { code: 'FXL_VALIDATION', message: 'Validación fallida', details: result.details }
+            })
+          }
+          next()
+        } catch (err) {
+          next(err)
+        }
+      })
+    }
+    for (const mw of after) entry.middlewares.after.push(mw)
+    return descriptor
+  }
+}
+
 function View(path, args = {}) {
   return (target, propertyKey) => {
     Get(path)(target, propertyKey, {
@@ -176,5 +216,6 @@ export {
   Delete,
   All,
   View,
-  Validate
+  Validate,
+  Endpoint
 }

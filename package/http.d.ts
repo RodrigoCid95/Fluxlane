@@ -1,6 +1,7 @@
 import type * as express from 'express'
 import type * as core from 'express-serve-static-core'
 import type { Server } from 'node:net'
+import '.'
 
 declare global {
   namespace FXLHTTP {
@@ -31,6 +32,13 @@ declare global {
     interface Middlewares<C = any> {
       before?: Array<keyof C | FXLHTTP.Middleware>
       after?: Array<keyof C | FXLHTTP.Middleware>
+    }
+    interface EndpointOptions<C = any> {
+      method?: 'get' | 'post' | 'put' | 'delete' | 'all'
+      path?: string
+      before?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware>
+      after?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware>
+      validate?: FluxValidator
     }
     type EngineTemplates = {
       name: string
@@ -150,6 +158,7 @@ declare global {
   function Put(path?: string): (target: Object, propertyKey: string) => void
   function Delete(path?: string): (target: Object, propertyKey: string) => void
   function All(path?: string): (target: Object, propertyKey: string) => void
+  function Endpoint<C = any>(options: FXLHTTP.EndpointOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
 }
 
 export { }
