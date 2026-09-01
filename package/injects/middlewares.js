@@ -32,4 +32,19 @@ function After(mws = []) {
   }
 }
 
-export { Before, After }
+function Validate(validator) {
+  return (target, propertyKey, descriptor) => {
+    const index = getRouteIndex(target, propertyKey)
+    if (index > -1) {
+      target.$routes[index].middlewares.before.push(async (args) => {
+        const result = await runValidation(validator, args.data)
+        if (!result.ok) {
+          throw new FluxError('Validación fallida', { status: 400, code: 'FXL_VALIDATION', details: result.details })
+        }
+      })
+    }
+    return descriptor
+  }
+}
+
+export { Before, After, Validate }

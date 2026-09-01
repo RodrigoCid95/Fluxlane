@@ -131,6 +131,31 @@ function All(path) {
   }
 }
 
+function Validate(validator) {
+  return (target, propertyKey, descriptor) => {
+    const route = findRoute(target, propertyKey)
+    if (route) {
+      const { path, method } = route
+      target.$routes[path][method].middlewares.before.push(async (req, res, next) => {
+        try {
+          const result = await runValidation(validator, req.body)
+          if (!result.ok) {
+            return res.status(400).json({
+              error: { code: 'FXL_VALIDATION', message: 'Validación fallida', details: result.details }
+            })
+          }
+          next()
+        } catch (err) {
+          next(err)
+        }
+      })
+      if (descriptor) return descriptor
+    } else {
+      console.error(`No existe un path definido para el método "${propertyKey}" de la clase "${target.constructor.name}".\nDefine el path (@Get/@Post/...) antes de @Validate.`)
+    }
+  }
+}
+
 function View(path, args = {}) {
   return (target, propertyKey) => {
     Get(path)(target, propertyKey, {
@@ -150,5 +175,6 @@ export {
   Put,
   Delete,
   All,
-  View
+  View,
+  Validate
 }

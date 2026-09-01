@@ -1,4 +1,4 @@
-import { onShutdown } from './shutdown.js'
+import { onShutdown } from './lifecycle.js'
 
 function initWorkerServer(isGlobal) {
   const crypto = require('node:crypto')

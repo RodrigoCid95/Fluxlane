@@ -12,9 +12,10 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       input: path.join(modsPath, 'configs.ts'),
       inject: [
         path.join(injectables, 'flags.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
-        path.join(injectables, 'shutdown.js')
+        path.join(injectables, 'lifecycle.js')
       ],
       define: {
         IS_RELEASE: isRelease ? 'true' : 'false'
@@ -26,11 +27,10 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       name: 'Libraries module',
       input: path.join(modsPath, 'libs.ts'),
       inject: [
-        path.join(injectables, 'flags.js'),
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
-        path.join(injectables, 'shutdown.js')
+        path.join(injectables, 'lifecycle.js')
       ],
       define: {
         IS_RELEASE: isRelease ? 'true' : 'false'
@@ -43,12 +43,11 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       name: 'Services module',
       input: path.join(modsPath, 'services.ts'),
       inject: [
-        path.join(injectables, 'flags.js'),
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'services.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
-        path.join(injectables, 'shutdown.js')
+        path.join(injectables, 'lifecycle.js')
       ],
       define: {
         IS_RELEASE: isRelease ? 'true' : 'false'
@@ -63,13 +62,13 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       name: 'HTTP Controllers module',
       input: path.join(modsPath, 'http.ts'),
       inject: [
-        path.join(injectables, 'flags.js'),
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'controllers.js'),
         path.join(injectables, 'controllers.http.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
-        path.join(injectables, 'shutdown.js')
+        path.join(injectables, 'lifecycle.js'),
+        path.join(injectables, 'validation.js')
       ],
       define: {
         IS_RELEASE: isRelease ? 'true' : 'false'
@@ -84,14 +83,14 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       name: 'Sockets Controllers module',
       input: path.join(modsPath, 'sockets.ts'),
       inject: [
-        path.join(injectables, 'flags.js'),
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'middlewares.js'),
         path.join(injectables, 'controllers.js'),
         path.join(injectables, 'controllers.sockets.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
-        path.join(injectables, 'shutdown.js')
+        path.join(injectables, 'lifecycle.js'),
+        path.join(injectables, 'validation.js')
       ],
       define: {
         IS_RELEASE: isRelease ? 'true' : 'false'
@@ -106,14 +105,14 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       name: 'Workers module',
       input: path.join(modsPath, 'workers.ts'),
       inject: [
-        path.join(injectables, 'flags.js'),
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'middlewares.js'),
         path.join(injectables, 'controllers.js'),
         path.join(injectables, 'controllers.workers.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
-        path.join(injectables, 'shutdown.js')
+        path.join(injectables, 'lifecycle.js'),
+        path.join(injectables, 'validation.js')
       ],
       outfile: path.join(dist, 'modules', 'workers.js'),
       alias: { 'workers': path.join(PWD, 'controllers', 'workers') },
@@ -128,14 +127,13 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
     name: 'Boot',
     input: boot === 'manual' ? path.join(PWD, 'main.ts') : path.join(modsPath, 'main.ts'),
     inject: [
-      path.join(injectables, 'flags.js'),
       path.join(injectables, 'main.configs.js'),
       path.join(injectables, 'main.http.js'),
       path.join(injectables, 'main.sockets.js'),
       path.join(injectables, 'main.workers.js'),
       path.join(injectables, 'errors.js'),
       path.join(injectables, 'logger.js'),
-      path.join(injectables, 'shutdown.js')
+      path.join(injectables, 'lifecycle.js')
     ],
     define: {
       BOOT: `"${boot}"`,

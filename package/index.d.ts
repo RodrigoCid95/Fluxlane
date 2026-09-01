@@ -37,6 +37,19 @@ declare global {
     details?: any
   }
   function onShutdown(hook: (signal?: string) => void | Promise<void>): void
+  function env(name: string): string | undefined
+  function env(name: string, fallback: string): string
+
+  type FluxValidator =
+    | ((data: any) => boolean | any | Promise<boolean | any>)
+    | { safeParse: (data: any) => { success: boolean; data?: any; error?: any } }
+    | { validate: (data: any, options?: any) => any }
+  function Validate(validator: FluxValidator): (target: Object, propertyKey: string, descriptor?: any) => any
+
+  function onBoot(hook: (arg?: any) => void | Promise<void>): void
+  function onReady(hook: (arg?: any) => void | Promise<void>): void
+  function emitBoot(arg?: any): Promise<void>
+  function emitReady(arg?: any): Promise<void>
 }
 
 export { }

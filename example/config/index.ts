@@ -7,7 +7,7 @@ import { v4 } from 'uuid'
 const sessionMiddleware = session({
   saveUninitialized: false,
   resave: false,
-  secret: v4()
+  secret: env('SESSION_SECRET', v4())
 })
 
 export const HTTP: FXLHTTP.Config = {

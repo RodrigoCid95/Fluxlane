@@ -71,6 +71,25 @@ declare global {
        */
       interfaceNetwork: string
     }
+    interface CorsConfig {
+      origin?: boolean | string | RegExp | Array<string | RegExp>
+        | ((origin: string, cb: (err: Error | null, allow?: boolean) => void) => void)
+      methods?: string | string[]
+      allowedHeaders?: string | string[]
+      exposedHeaders?: string | string[]
+      credentials?: boolean
+      maxAge?: number
+      preflightContinue?: boolean
+      optionsSuccessStatus?: number
+    }
+    interface SecurityConfig {
+      contentTypeNosniff?: boolean
+      frameguard?: boolean | string
+      referrerPolicy?: string | false
+      hsts?: boolean | { maxAge?: number; includeSubDomains?: boolean; preload?: boolean }
+      contentSecurityPolicy?: string | false
+      hidePoweredBy?: boolean
+    }
     type Config = {
       createServer?: (app: express.Express) => Server
       middlewares?: express.RequestHandler[]
@@ -112,6 +131,8 @@ declare global {
        * @type {number}
        */
       port?: number
+      cors?: CorsConfig | boolean
+      security?: SecurityConfig
     }
   }
   function Middlewares<C = any>(mws?: FXLHTTP.Middlewares<C>): <T extends new (...args: any[]) => {}>(constructor: T) => void

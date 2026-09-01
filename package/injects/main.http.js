@@ -1,4 +1,28 @@
-import { onShutdown } from './shutdown.js'
+import { onShutdown } from './lifecycle.js'
+
+function securityHeaders(options) {
+  const {
+    contentTypeNosniff = true,
+    frameguard = 'SAMEORIGIN',
+    referrerPolicy = 'no-referrer',
+    hsts = false,
+    contentSecurityPolicy = false
+  } = options
+  return (req, res, next) => {
+    if (contentTypeNosniff) res.setHeader('X-Content-Type-Options', 'nosniff')
+    if (frameguard) res.setHeader('X-Frame-Options', frameguard === true ? 'SAMEORIGIN' : frameguard)
+    if (referrerPolicy) res.setHeader('Referrer-Policy', referrerPolicy)
+    if (hsts) {
+      const h = hsts === true ? {} : hsts
+      let v = `max-age=${h.maxAge ?? 15552000}`
+      if (h.includeSubDomains !== false) v += '; includeSubDomains'
+      if (h.preload) v += '; preload'
+      res.setHeader('Strict-Transport-Security', v)
+    }
+    if (contentSecurityPolicy) res.setHeader('Content-Security-Policy', contentSecurityPolicy)
+    next()
+  }
+}
 
 function initHttpServer({ onMessage = console.log } = {}) {
   const routers = require('./modules/http').default
@@ -14,7 +38,9 @@ function initHttpServer({ onMessage = console.log } = {}) {
     engineTemplates,
     optionsUrlencoded,
     createServer,
-    bodyParser = {}
+    bodyParser = {},
+    cors,
+    security
   } = getConfig('HTTP') || {}
   app.set('port', port)
   let externalIp = null
@@ -38,6 +64,16 @@ function initHttpServer({ onMessage = console.log } = {}) {
   }
   if (events.beforeConfig) {
     events.beforeConfig(app)
+  }
+  if (cors) {
+    let corsMw
+    try { corsMw = require('cors') }
+    catch { logger.error('Configuraste "cors" pero el paquete "cors" no está instalado. Ejecuta: npm i cors') }
+    if (corsMw) app.use(corsMw(cors === true ? undefined : cors))
+  }
+  if (security) {
+    if (security.hidePoweredBy !== false) app.disable('x-powered-by')
+    app.use(securityHeaders(security))
   }
   if (optionsUrlencoded) {
     app.use(express.urlencoded(optionsUrlencoded))

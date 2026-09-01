@@ -1,6 +1,6 @@
 {
 	"name": "fluxlane",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"main": "lib/index.js",
 	"types": "index.d.ts",
 	"exports": {
@@ -52,10 +52,14 @@
 		"node": ">=18"
 	},
 	"peerDependencies": {
-		"express": "^5.2.1"
+		"express": "^5.2.1",
+		"cors": "^2.8.5"
 	},
 	"peerDependenciesMeta": {
 		"express": {
+			"optional": true
+		},
+		"cors": {
 			"optional": true
 		}
 	},

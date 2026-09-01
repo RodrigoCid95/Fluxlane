@@ -1,4 +1,4 @@
-import { onShutdown } from './shutdown.js'
+import { onShutdown } from './lifecycle.js'
 import { serializeError } from './errors.js'
 
 function initSocketsServer({ http, onError = console.error } = {}) {
