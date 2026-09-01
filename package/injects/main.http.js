@@ -1,4 +1,5 @@
 import { onShutdown } from './lifecycle.js'
+import { logger } from './logger.js'
 
 function securityHeaders(options) {
   const {

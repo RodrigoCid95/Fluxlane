@@ -1,6 +1,6 @@
 {
 	"name": "fluxlane",
-	"version": "1.3.0",
+	"version": "1.4.0",
 	"main": "lib/index.js",
 	"types": "index.d.ts",
 	"exports": {
@@ -22,6 +22,10 @@
 		},
 		"./workers": {
 			"types": "./workers.d.ts",
+			"default": "./lib/index.js"
+		},
+		"./cli": {
+			"types": "./cli.d.ts",
 			"default": "./lib/index.js"
 		}
 	},

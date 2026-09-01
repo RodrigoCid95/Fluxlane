@@ -43,7 +43,7 @@ module.exports = async (isDebugging = false) => {
   } = fxl
   const typeFlag = getFlag('mods') || getFlag('m')
   if (typeof typeFlag === 'string') {
-    const typeFiltered = typeFlag.split(',').filter(s => ['http', 'sockets', 'workers'].includes(s))
+    const typeFiltered = typeFlag.split(',').filter(s => ['http', 'sockets', 'workers', 'cli'].includes(s))
     if (typeFiltered.length > 0) {
       mods = typeFiltered
     }
@@ -58,6 +58,7 @@ module.exports = async (isDebugging = false) => {
           { name: 'HTTP', value: 'http' },
           { name: 'Sockets', value: 'sockets' },
           { name: 'Workers', value: 'workers' },
+          { name: 'CLI', value: 'cli' },
         ],
         validate: (answer) => {
           if (answer.length < 1) {

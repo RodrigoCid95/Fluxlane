@@ -3,11 +3,15 @@ import { Liquid } from 'liquidjs'
 import session from 'express-session'
 import compression from 'compression'
 import { v4 } from 'uuid'
+import { SQLiteSessionStore } from '../libraries/database/session-store'
+
+const dbPath = path.resolve(process.cwd(), 'data.db')
 
 const sessionMiddleware = session({
   saveUninitialized: false,
   resave: false,
-  secret: env('SESSION_SECRET', v4())
+  secret: env('SESSION_SECRET', v4()),
+  store: new SQLiteSessionStore(dbPath)
 })
 
 export const HTTP: FXLHTTP.Config = {
@@ -46,5 +50,5 @@ export const WS: FXLSockets.Config = {
 }
 
 export const database: Database.Config = {
-  path: path.resolve(process.cwd(), 'data.db')
+  path: dbPath
 }

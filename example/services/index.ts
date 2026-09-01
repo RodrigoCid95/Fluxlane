@@ -1,5 +1,7 @@
 import type { Database } from 'sqlite3'
 
+export * from './sessions'
+
 export class MiServicio {
   @Library('Database') private database!: Database
   public createUser(newUser: User.New): void {

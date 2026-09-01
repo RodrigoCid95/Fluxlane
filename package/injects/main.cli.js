@@ -1,0 +1,40 @@
+import { parseArgv, validateArgs } from './cli.js'
+import { logger } from './logger.js'
+import { serializeError } from './errors.js'
+
+function printHelp(registry) {
+  console.log('\nComandos disponibles:\n')
+  for (const group of Object.keys(registry)) {
+    for (const name of Object.keys(registry[group].commands)) {
+      const { description } = registry[group].commands[name]
+      console.log(`  ${group} ${name}${description ? '  —  ' + description : ''}`)
+    }
+  }
+  console.log('')
+}
+
+async function runCli(argv) {
+  const registry = require('./modules/cli').default
+  const [group, command, ...rest] = argv
+  if (!group || group === 'help' || group === '--help' || group === '-h') {
+    printHelp(registry)
+    process.exit(0)
+  }
+  const grp = registry[group]
+  if (!grp) { logger.error(`El grupo de comandos "${group}" no existe.`); process.exit(1) }
+  const cmd = command && grp.commands[command]
+  if (!cmd) { logger.error(`El comando "${group} ${command || ''}".trim() no existe.`); process.exit(1) }
+  try {
+    let args = parseArgv(rest, cmd.schema)
+    if (cmd.schema) args = validateArgs(args, cmd.schema)
+    await cmd.handler(args)
+    process.exit(0)
+  } catch (error) {
+    const { message, details } = serializeError(error)
+    logger.error(message)
+    if (details) logger.error(JSON.stringify(details, null, 2))
+    process.exit(1)
+  }
+}
+
+export { runCli }

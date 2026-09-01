@@ -23,6 +23,9 @@
       const watch = require('./watch')
       watch(config, log, args)
     }
+  } else if (command) {
+    const runCli = require('./cli-run')
+    await runCli(config, args, log)
   } else {
     const install = require('./install')
     install(config, log)

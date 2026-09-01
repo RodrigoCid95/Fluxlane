@@ -26,7 +26,8 @@
 		"mods": [
 			"http",
 			"sockets",
-			"workers"
+			"workers",
+			"cli"
 		],
 		"boot": "manual",
 		"resources": [

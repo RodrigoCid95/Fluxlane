@@ -123,6 +123,24 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       },
     })
   }
+  if (mods.includes('cli')) {
+    modules.push({
+      name: 'CLI module',
+      input: path.join(modsPath, 'cli.ts'),
+      inject: [
+        path.join(injectables, 'configs.js'),
+        path.join(injectables, 'controllers.js'),
+        path.join(injectables, 'cli.js'),
+        path.join(injectables, 'errors.js'),
+        path.join(injectables, 'logger.js'),
+        path.join(injectables, 'lifecycle.js')
+      ],
+      define: { IS_RELEASE: isRelease ? 'true' : 'false' },
+      outfile: path.join(dist, 'modules', 'cli.js'),
+      alias: { 'cli': path.join(PWD, 'controllers', 'cli') },
+      ext: ['./configs', './libs', './services']
+    })
+  }
   modules.push({
     name: 'Boot',
     input: boot === 'manual' ? path.join(PWD, 'main.ts') : path.join(modsPath, 'main.ts'),
@@ -149,6 +167,22 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
     outfile: path.join(dist, 'main.js'),
     ext: ['./modules/*']
   })
+  if (mods.includes('cli')) {
+    modules.push({
+      name: 'CLI Boot',
+      input: path.join(modsPath, 'main.cli.ts'),
+      inject: [
+        path.join(injectables, 'main.cli.js'),
+        path.join(injectables, 'cli.js'),
+        path.join(injectables, 'errors.js'),
+        path.join(injectables, 'logger.js'),
+        path.join(injectables, 'lifecycle.js')
+      ],
+      define: { IS_RELEASE: isRelease ? 'true' : 'false' },
+      outfile: path.join(dist, 'cli.js'),
+      ext: ['./modules/*']
+    })
+  }
   for (const { input } of modules) {
     if (!fs.existsSync(input)) {
       fs.mkdirSync(path.dirname(input), { recursive: true, force: true })

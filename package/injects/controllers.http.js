@@ -1,3 +1,5 @@
+import { runValidation } from './validation.js'
+
 const findRoute = (target, propertyKey) => {
   for (const [path, route] of Object.entries(target.$routes)) {
     for (const [method, value] of Object.entries(route)) {

@@ -75,6 +75,20 @@ module.exports = async (config, log) => {
     }
     fs.writeFileSync(workersControllerPath, '')
   }
+  if (mods.includes('cli')) {
+    let cliControllerPath = [CWD, 'controllers', 'cli']
+    if (isMultiController) {
+      cliControllerPath.push('index.ts')
+    } else {
+      cliControllerPath[2] += '.ts'
+    }
+    cliControllerPath = path.join(...cliControllerPath)
+    const cliControllerDir = path.dirname(cliControllerPath)
+    if (!fs.existsSync(cliControllerDir)) {
+      fs.mkdirSync(cliControllerDir, { recursive: true, force: true })
+    }
+    fs.writeFileSync(cliControllerPath, '')
+  }
   if (boot === 'manual') {
     const mainPath = path.join(process.env.PWD || process.cwd(), 'main.ts')
     if (!fs.existsSync(mainPath)) {
@@ -85,7 +99,7 @@ module.exports = async (config, log) => {
   }
   const declarationsPath = path.join(CWD, 'declarations.d.ts')
   if (!fs.existsSync(declarationsPath)) {
-    fs.writeFileSync(declarationsPath, "import 'fluxlane'\nimport 'fluxlane/server'\nimport 'fluxlane/http'\nimport 'fluxlane/sockets'\nimport 'fluxlane/workers'", { encoding: 'utf-8' })
+    fs.writeFileSync(declarationsPath, "import 'fluxlane'\nimport 'fluxlane/server'\nimport 'fluxlane/http'\nimport 'fluxlane/sockets'\nimport 'fluxlane/workers'\nimport 'fluxlane/cli'", { encoding: 'utf-8' })
   }
   const tsConfigPath = path.join(CWD, 'tsconfig.json')
   if (!fs.existsSync(tsConfigPath)) {
