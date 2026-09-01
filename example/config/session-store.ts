@@ -1,6 +1,5 @@
 import sqlite3 from 'sqlite3'
 import session from 'express-session'
-import sessionsQuery from './sessions.sql'
 
 const DAY_MS = 86400000
 
@@ -10,7 +9,6 @@ export class SQLiteSessionStore extends session.Store {
   constructor(dbPath: string) {
     super()
     this.#db = new sqlite3.Database(dbPath)
-    this.#db.run(sessionsQuery)
     onShutdown(() => new Promise<void>(resolve => this.#db.close(() => resolve())))
   }
 

@@ -3,7 +3,7 @@ import { Liquid } from 'liquidjs'
 import session from 'express-session'
 import compression from 'compression'
 import { v4 } from 'uuid'
-import { SQLiteSessionStore } from '../libraries/database/session-store'
+import { SQLiteSessionStore } from './session-store'
 
 const dbPath = path.resolve(process.cwd(), 'data.db')
 
