@@ -6,3 +6,9 @@ dist/
 
 *.log
 .DS_Store
+
+# graphify
+graphify-out/
+
+# pruebas
+package/test/.tmp/

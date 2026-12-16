@@ -1,6 +1,6 @@
 {
 	"name": "fluxlane",
-	"version": "1.4.0",
+	"version": "1.5.0",
 	"main": "lib/index.js",
 	"types": "index.d.ts",
 	"exports": {
@@ -33,7 +33,9 @@
 		"fxl": "lib/index.js"
 	},
 	"scripts": {
-		"start": "node ."
+		"start": "node .",
+		"test": "vitest run",
+		"test:watch": "vitest"
 	},
 	"repository": {
 		"type": "git",
@@ -53,11 +55,11 @@
 	"author": "Rodrigo Cid <rodrigocid95@gmail.com>",
 	"license": "MIT",
 	"engines": {
-		"node": ">=18"
+		"node": ">=22"
 	},
 	"peerDependencies": {
-		"express": "^5.2.1",
-		"cors": "^2.8.5"
+		"cors": "^2.8.5",
+		"express": "^5.2.1"
 	},
 	"peerDependenciesMeta": {
 		"express": {
@@ -74,5 +76,8 @@
 		"esbuild": "^0.28.1",
 		"inquirer": "^12.4.2",
 		"socket.io": "^4.8.1"
+	},
+	"devDependencies": {
+		"vitest": "^5.1.2"
 	}
 }

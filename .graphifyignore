@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.debugger/
+example/dist/
+graphify-out/
+*.md
+*.db
+package-lock.json

@@ -33,61 +33,14 @@ module.exports = async (config, log) => {
     fs.writeFileSync(servicesModulePath, '')
   }
   const isMultiController = mods.length > 1
-  if (mods.includes('http')) {
-    let httpControllerPath = [CWD, 'controllers', 'http']
-    if (isMultiController) {
-      httpControllerPath.push('index.ts')
-    } else {
-      httpControllerPath[2] += '.ts'
-    }
-    httpControllerPath = path.join(...httpControllerPath)
-    const httpControllerDir = path.dirname(httpControllerPath)
-    if (!fs.existsSync(httpControllerDir)) {
-      fs.mkdirSync(httpControllerDir, { recursive: true, force: true })
-    }
-    fs.writeFileSync(httpControllerPath, '')
-  }
-  if (mods.includes('sockets')) {
-    let socketsControllerPath = [CWD, 'controllers', 'sockets']
-    if (isMultiController) {
-      socketsControllerPath.push('index.ts')
-    } else {
-      socketsControllerPath[2] += '.ts'
-    }
-    socketsControllerPath = path.join(...socketsControllerPath)
-    const socketsControllerDir = path.dirname(socketsControllerPath)
-    if (!fs.existsSync(socketsControllerDir)) {
-      fs.mkdirSync(socketsControllerDir, { recursive: true, force: true })
-    }
-    fs.writeFileSync(socketsControllerPath, '')
-  }
-  if (mods.includes('workers')) {
-    let workersControllerPath = [CWD, 'controllers', 'workers']
-    if (isMultiController) {
-      workersControllerPath.push('index.ts')
-    } else {
-      workersControllerPath[2] += '.ts'
-    }
-    workersControllerPath = path.join(...workersControllerPath)
-    const workersControllerDir = path.dirname(workersControllerPath)
-    if (!fs.existsSync(workersControllerDir)) {
-      fs.mkdirSync(workersControllerDir, { recursive: true, force: true })
-    }
-    fs.writeFileSync(workersControllerPath, '')
-  }
-  if (mods.includes('cli')) {
-    let cliControllerPath = [CWD, 'controllers', 'cli']
-    if (isMultiController) {
-      cliControllerPath.push('index.ts')
-    } else {
-      cliControllerPath[2] += '.ts'
-    }
-    cliControllerPath = path.join(...cliControllerPath)
-    const cliControllerDir = path.dirname(cliControllerPath)
-    if (!fs.existsSync(cliControllerDir)) {
-      fs.mkdirSync(cliControllerDir, { recursive: true, force: true })
-    }
-    fs.writeFileSync(cliControllerPath, '')
+  for (const mod of ['http', 'sockets', 'workers', 'cli']) {
+    if (!mods.includes(mod)) continue
+    const base = path.join(CWD, 'controllers', mod)
+    // Un proyecto puede tener cualquiera de las dos formas: si existe una, no se crea nada.
+    if (fs.existsSync(`${base}.ts`) || fs.existsSync(path.join(base, 'index.ts'))) continue
+    const controllerPath = isMultiController ? path.join(base, 'index.ts') : `${base}.ts`
+    fs.mkdirSync(path.dirname(controllerPath), { recursive: true })
+    fs.writeFileSync(controllerPath, '')
   }
   if (boot === 'manual') {
     const mainPath = path.join(process.env.PWD || process.cwd(), 'main.ts')
