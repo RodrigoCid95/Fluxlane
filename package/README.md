@@ -40,6 +40,19 @@ La ruta de salud es pública: responde antes que los middlewares de la app.
   `fetch(url, { signal: AbortSignal.any([req.signal, AbortSignal.timeout(45000)]) })`
 - Errores y rutas que no existen responden `{ "error": { "code", "message", "details"? } }`.
 
+## Cierre de recursos
+
+Lo que abra la app se cierra con `onShutdown`, que corre al apagar (después de las peticiones en curso), al terminar un
+comando de la CLI y en cada proceso de workers:
+
+```ts
+const pool = mysql.createPool({ uri: env('DATABASE_URL') })
+onShutdown(() => pool.end())
+```
+
+El ejemplo [example-mysql](https://github.com/RodrigoCid95/Fluxlane/tree/main/example-mysql) muestra sesiones en
+MySQL o MariaDB, migraciones y purga por cron.
+
 ## Pruebas y tipos
 
 `fxl build` genera `dist/app.js`, que arma la app sin abrir el puerto:

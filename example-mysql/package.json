@@ -1,0 +1,31 @@
+{
+	"name": "example-mysql",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Fluxlane con MySQL: sesiones, migraciones y purga por cron.",
+	"scripts": {
+		"build": "fxl build",
+		"start": "fxl start",
+		"migrate": "node dist/cli.js db migrate",
+		"purge": "node dist/cli.js db purge"
+	},
+	"dependencies": {
+		"express": "^5.2.1",
+		"express-session": "^1.18.0",
+		"mysql2": "^3.0.0"
+	},
+	"devDependencies": {
+		"@types/express": "^5.0.6",
+		"@types/express-session": "^1.18.0",
+		"@types/node": "^22.13.9",
+		"fluxlane": "*",
+		"typescript": "^7.0.2"
+	},
+	"fxl": {
+		"mods": ["http", "cli"],
+		"boot": "auto",
+		"omitAuto": false,
+		"typecheck": true,
+		"loader": { ".sql": "text" }
+	}
+}

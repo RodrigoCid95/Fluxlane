@@ -23,3 +23,34 @@ jobs:
       - run: npm test
       # Lo que se publica no debe tener vulnerabilidades graves conocidas.
       - run: npm audit --omit=dev --audit-level=high --workspace=fluxlane
+  # El ejemplo con base de datos, contra MySQL y MariaDB.
+  mysql:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: mysql:8.4
+            health: mysqladmin ping -h 127.0.0.1
+          - image: mariadb:11
+            health: healthcheck.sh --connect --innodb_initialized
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: solo-ci
+          MYSQL_DATABASE: fluxlane_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test --workspace=fluxlane -- test/mysql-example
+        env:
+          FXL_TEST_MYSQL_URL: mysql://root:solo-ci@127.0.0.1:3306/fluxlane_test

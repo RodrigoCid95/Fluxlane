@@ -5,7 +5,7 @@ const generate = require('./generate')
 const typecheckProject = require('./typecheck')
 
 module.exports = ({ mods, boot, resources = [], loader, outDir, omitAuto, singleProcess, typecheck }, log) => {
-  const { PWD = process.cwd() } = process.env
+  const PWD = process.cwd()
   if (typecheck) typecheckProject(PWD, log)
   const { modules, plugins } = generate({ mods, boot, isRelease: true, outDir, omitAuto, singleProcess })
   for (const { name, input, inject, outfile, external, alias, define } of modules) {

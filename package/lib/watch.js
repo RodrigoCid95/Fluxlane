@@ -4,7 +4,7 @@ const { context } = require('esbuild')
 const generate = require('./generate')
 
 module.exports = async ({ mods, boot, loader, outDir, omitAuto, singleProcess }, log, args) => {
-  const { PWD = process.cwd() } = process.env
+  const PWD = process.cwd()
   let isRunning = false
   let childProcess = null
   const initServer = () => {

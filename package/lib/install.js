@@ -8,12 +8,12 @@ const install = async (name, dev = false) => {
   if (dev) {
     args.push('-D')
   }
-  const result = execFileSync('npm', args, { encoding: 'utf-8', cwd: process.env.PWD || process.cwd() })
+  const result = execFileSync('npm', args, { encoding: 'utf-8', cwd: process.cwd() })
   console.log(result)
 }
 module.exports = async (config, log) => {
   const { mods = [], boot } = config
-  const CWD = process.env.PWD || process.cwd()
+  const CWD = process.cwd()
   const configModulePath = path.join(CWD, 'config', 'index.ts')
   if (!fs.existsSync(configModulePath)) {
     const configModuleDir = path.dirname(configModulePath)
@@ -43,7 +43,7 @@ module.exports = async (config, log) => {
     fs.writeFileSync(controllerPath, '')
   }
   if (boot === 'manual') {
-    const mainPath = path.join(process.env.PWD || process.cwd(), 'main.ts')
+    const mainPath = path.join(process.cwd(), 'main.ts')
     if (!fs.existsSync(mainPath)) {
       const mainDir = path.dirname(mainPath)
       fs.mkdirSync(mainDir, { recursive: true, force: true })
@@ -137,7 +137,7 @@ module.exports = async (config, log) => {
   }
   package.scripts = scripts
   if (config.outDir) {
-    const lengthPWDSegments = (process.env.PWD || process.cwd())
+    const lengthPWDSegments = (process.cwd())
       .split(path.sep)
       .length
     const outDirSegments = config.outDir.split(path.sep)

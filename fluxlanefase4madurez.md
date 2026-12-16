@@ -86,6 +86,9 @@ Falta subirla, ver el CI y publicar.
 
 ## F4.3 — Lo que necesita el monitoreo
 
+**1.7.0 (rama `v1.7.0`):** cierre de recursos en el servidor, la CLI y los workers; `example-mysql` con sesiones,
+migraciones y purga, probado con MySQL 8.4 y MariaDB 11. Falta comprobar el cron en el hosting.
+
 1. **Cierre de recursos** documentado y probado (pool de MySQL en `onShutdown`).
 2. **Purga diaria:** con el módulo CLI (`node cli.js grupo comando`) y el cron del hosting. Falta comprobarlo allá; un
    programador dentro del framework no hace falta mientras esto funcione.
