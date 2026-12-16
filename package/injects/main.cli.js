@@ -23,8 +23,9 @@ async function runCli(argv) {
   const grp = registry[group]
   if (!grp) { logger.error(`El grupo de comandos "${group}" no existe.`); process.exit(1) }
   const cmd = command && grp.commands[command]
-  if (!cmd) { logger.error(`El comando "${group} ${command || ''}".trim() no existe.`); process.exit(1) }
+  if (!cmd) { logger.error(`El comando "${`${group} ${command || ''}`.trim()}" no existe.`); process.exit(1) }
   try {
+    await require('./modules/libs').ready
     let args = parseArgv(rest, cmd.schema)
     if (cmd.schema) args = validateArgs(args, cmd.schema)
     await cmd.handler(args)

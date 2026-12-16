@@ -25,6 +25,23 @@ function securityHeaders(options) {
   }
 }
 
+/** Manejador final: siempre JSON y, para errores internos, sin mensaje ni traza en una compilación. */
+function errorHandler(err, req, res, next) {
+  if (res.headersSent) return next(err)
+  const status = [err?.status, err?.statusCode].find(s => Number.isInteger(s) && s >= 400 && s < 600) ?? 500
+  const bodyCodes = { 'entity.parse.failed': 'FXL_INVALID_BODY', 'entity.too.large': 'FXL_BODY_TOO_LARGE' }
+  let error
+  if (status >= 500) {
+    logger.error(err)
+    error = { code: 'FXL_INTERNAL', message: 'Error interno' }
+    if (!IS_RELEASE) error = { ...error, message: err?.message ?? String(err), stack: err?.stack }
+  } else {
+    error = { code: bodyCodes[err.type] ?? err.code ?? 'FXL_REQUEST', message: err.message }
+    if (err.details !== undefined) error.details = err.details
+  }
+  res.status(status).json({ error })
+}
+
 function initHttpServer({ onMessage = console.log } = {}) {
   const routers = require('./modules/http').default
   const getConfig = require('./modules/configs').default
@@ -102,6 +119,7 @@ function initHttpServer({ onMessage = console.log } = {}) {
   if (events.onError) {
     app.use(events.onError)
   }
+  app.use(errorHandler)
   let server
   if (createServer) {
     server = createServer(app)
@@ -110,15 +128,18 @@ function initHttpServer({ onMessage = console.log } = {}) {
     const http = require('http')
     server = http.createServer(app)
   }
-  const listen = server.listen(port, () => {
-    onMessage(`Servidor corriendo en: http://localhost:${port}${externalIp ? ` y http://${externalIp}:${port}` : ''}`)
+  // No se escucha hasta que las bibliotecas asíncronas estén listas.
+  require('./modules/libs').ready.then(() => {
+    server.listen(port, () => {
+      onMessage(`Servidor corriendo en: http://localhost:${port}${externalIp ? ` y http://${externalIp}:${port}` : ''}`)
+    })
+    if (events.beforeStarting) {
+      events.beforeStarting(app)
+    }
   })
-  if (events.beforeStarting) {
-    events.beforeStarting(app)
-  }
   onShutdown(() => new Promise(resolve => {
     onMessage('Cerrando servidor HTTP...')
-    listen.close(() => { onMessage('Servidor HTTP cerrado'); resolve() })
+    server.close(() => { onMessage('Servidor HTTP cerrado'); resolve() })
   }))
   return { http: server, app }
 }

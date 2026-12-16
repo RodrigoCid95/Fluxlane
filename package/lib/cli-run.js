@@ -22,7 +22,7 @@ module.exports = async (config, args, log) => {
     for (const { input, inject, outfile, external, alias, define } of modules) {
       buildSync({
         alias, entryPoints: [input], bundle: true, inject, outfile,
-        target: 'node18', format: 'cjs', platform: 'node',
+        target: 'node22', format: 'cjs', platform: 'node',
         external, absWorkingDir: cwd, loader: config.loader, plugins, define
       })
     }

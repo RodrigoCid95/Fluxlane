@@ -13,7 +13,8 @@ function initSocketsServer({ http, onError = console.error } = {}) {
   if (http) {
     io = new SocketIO.Server(http, fxlSocketsConfig)
   } else {
-    io = SocketIO(port, fxlSocketsConfig)
+    io = new SocketIO.Server(fxlSocketsConfig)
+    require('./modules/libs').ready.then(() => io.listen(port))
   }
   if (events.onBeforeConfig) {
     events.onBeforeConfig(io)
@@ -30,10 +31,12 @@ function initSocketsServer({ http, onError = console.error } = {}) {
         try {
           const result = await onConnectCallbacks.run({ data: null, socket, nameEvent: 'connect' })
           if (result === false) {
+            socket.disconnect(true)
             return
           }
         } catch (error) {
-          console.error(error)
+          onError(error)
+          socket.disconnect(true)
           return
         }
       }

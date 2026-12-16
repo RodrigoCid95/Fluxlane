@@ -1,8 +1,38 @@
 const fs = require('node:fs')
 const path = require('node:path')
+const { buildSync } = require('esbuild')
+
+/**
+ * Los decoradores de Fluxlane son los de `experimentalDecorators`: sin la opción la app compila y falla al arrancar.
+ * Se compila un decorador en un archivo temporal del proyecto, para que esbuild aplique su tsconfig (con `extends`
+ * y comentarios) igual que en la compilación real.
+ */
+function assertDecorators(cwd) {
+  const dir = fs.mkdtempSync(path.join(cwd, '.fxl-probe-'))
+  let text
+  try {
+    const file = path.join(dir, 'probe.ts')
+    fs.writeFileSync(file, 'function d() {}\nexport class C { @d m() {} }\n')
+    text = buildSync({
+      entryPoints: [file],
+      absWorkingDir: cwd,
+      bundle: true,
+      write: false,
+      format: 'cjs',
+      logLevel: 'silent'
+    }).outputFiles[0].text
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+  if (!text.includes('__decorateClass')) {
+    console.error('Fluxlane necesita "experimentalDecorators": true en compilerOptions de tsconfig.json.')
+    process.exit(1)
+  }
+}
 
 module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, watch = undefined) => {
   const { PWD = process.cwd() } = process.env
+  assertDecorators(PWD)
   const injectables = path.resolve(__dirname, '..', 'injects')
   const modsPath = path.resolve(__dirname, '..', 'mods')
   const dist = path.join(outDir)

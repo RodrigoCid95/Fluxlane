@@ -2,7 +2,7 @@ import { assertRoutes } from '../injects/meta.js'
 import EventEmitter from 'node:events'
 import * as workersControllers from 'workers'
 import getConfig from './configs'
-import getLib from './libs'
+import getLib, { ready } from './libs'
 import getService from './services'
 
 declare const SINGLE_PROCESS: boolean
@@ -136,6 +136,7 @@ for (const Controller of values) {
       pipeline.use(callback)
       pipeline.use(...after)
       workersEmitter.on(routeName, async (id: Message['id'], data: Message['data']) => {
+        await ready
         try {
           const response = await pipeline.run({
             namespace: $namespace,

@@ -1,6 +1,6 @@
 {
 	"name": "fluxlane",
-	"version": "1.4.0",
+	"version": "1.5.0",
 	"main": "lib/index.js",
 	"types": "index.d.ts",
 	"exports": {
@@ -55,7 +55,7 @@
 	"author": "Rodrigo Cid <rodrigocid95@gmail.com>",
 	"license": "MIT",
 	"engines": {
-		"node": ">=18"
+		"node": ">=22"
 	},
 	"peerDependencies": {
 		"cors": "^2.8.5",

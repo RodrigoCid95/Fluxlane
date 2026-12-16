@@ -1,4 +1,5 @@
 import { onShutdown } from './lifecycle.js'
+import { logger } from './logger.js'
 
 function initWorkerServer(isGlobal) {
   const crypto = require('node:crypto')
@@ -28,8 +29,12 @@ function initWorkerServer(isGlobal) {
     const path = require('node:path')
     const pending = new Map()
     const workersPath = path.join(__dirname, 'modules', 'workers.js')
-    const child = fork(workersPath, process.argv)
-    onShutdown(() => { try { child.kill() } catch (_) {} })
+    // Un proceso que duró esto se considera estable: la siguiente caída se relanza sin espera.
+    const STABLE_AFTER = 10000
+    const MAX_DELAY = 10000
+    let child
+    let failures = 0
+    let stopping = false
     const rejectPending = (error) => {
       for (const { reject, timer } of pending.values()) {
         clearTimeout(timer)
@@ -37,32 +42,53 @@ function initWorkerServer(isGlobal) {
       }
       pending.clear()
     }
-    child.on('message', ({ id, result }) => {
-      const call = pending.get(id)
-      if (!call) {
-        return
-      }
-      clearTimeout(call.timer)
-      pending.delete(id)
-      if (result?.ok) {
-        call.resolve(result.data)
-      } else {
-        call.reject(createError(result?.error || { message: 'Worker request failed' }))
-      }
+    const spawn = () => {
+      if (stopping) return
+      const startedAt = Date.now()
+      child = fork(workersPath, process.argv)
+      child.on('message', ({ id, result }) => {
+        const call = pending.get(id)
+        if (!call) {
+          return
+        }
+        clearTimeout(call.timer)
+        pending.delete(id)
+        if (result?.ok) {
+          call.resolve(result.data)
+        } else {
+          call.reject(createError(result?.error || { message: 'Worker request failed' }))
+        }
+      })
+      child.on('error', error => logger.error(error))
+      child.on('exit', (code, signal) => {
+        const reason = `${code === null ? '' : ` with code ${code}`}${signal ? ` and signal ${signal}` : ''}`
+        rejectPending(createError({
+          message: `Worker process exited${reason}`,
+          code: 'FXL_WORKER_EXIT'
+        }))
+        if (stopping) return
+        if (Date.now() - startedAt >= STABLE_AFTER) failures = 0
+        const delay = failures === 0 ? 0 : Math.min(250 * 2 ** (failures - 1), MAX_DELAY)
+        failures++
+        logger.error(`El proceso de workers terminó${reason}. Se relanza en ${delay} ms.`)
+        setTimeout(spawn, delay).unref()
+      })
+      child.on('disconnect', () => {
+        rejectPending(createError({
+          message: 'Worker process disconnected',
+          code: 'FXL_WORKER_DISCONNECT'
+        }))
+      })
+    }
+    const stop = () => { stopping = true }
+    // Ctrl+C llega también al hijo: no hay que relanzarlo mientras se apaga.
+    process.once('SIGINT', stop)
+    process.once('SIGTERM', stop)
+    onShutdown(() => {
+      stop()
+      try { child.kill() } catch (_) {}
     })
-    child.on('error', error => console.log(error))
-    child.on('exit', (code, signal) => {
-      rejectPending(createError({
-        message: `Worker process exited${code === null ? '' : ` with code ${code}`}${signal ? ` and signal ${signal}` : ''}`,
-        code: 'FXL_WORKER_EXIT'
-      }))
-    })
-    child.on('disconnect', () => {
-      rejectPending(createError({
-        message: 'Worker process disconnected',
-        code: 'FXL_WORKER_DISCONNECT'
-      }))
-    })
+    spawn()
     emit = (nameEvent, data, options) => {
       return new Promise((resolve, reject) => {
         const id = crypto.randomUUID()
@@ -77,6 +103,11 @@ function initWorkerServer(isGlobal) {
           }, timeout)
           : undefined
         timer?.unref?.()
+        if (!child.connected) {
+          clearTimeout(timer)
+          reject(createError({ message: `Los workers se están relanzando: ${nameEvent}`, code: 'FXL_WORKER_UNAVAILABLE' }))
+          return
+        }
         pending.set(id, { resolve, reject, timer })
         try {
           child.send({ id, nameEvent, data }, error => {

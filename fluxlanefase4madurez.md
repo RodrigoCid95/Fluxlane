@@ -29,7 +29,7 @@ entorno y modo de un solo proceso. Para leer el cuerpo original (firmas) basta `
 Menores (leídos): el mensaje de comando inexistente imprime literalmente `.trim()`; `engines` dice Node 18 pero
 `fxl build` compila para Node 22 y `fxl start` para Node 18.
 
-**Avance (2026-12-15):** corregidos el 1, el 2 y el 3, con pruebas (`npm test`: unitarias de `fluxlanetests.md` e
+**Avance (2026-12-15):** **F4.0 completo** (1 a 8 y los menores), con pruebas (`npm test`: unitarias de `fluxlanetests.md` e
 integración que compila una app y le hace peticiones). Cambios de comportamiento para la 1.5.0:
 
 - Varios `@Before` o `@After` en un método corren de arriba hacia abajo (antes, al revés).
@@ -37,6 +37,22 @@ integración que compila una app y le hace peticiones). Cambios de comportamient
 - El arranque falla si un método tiene `@Before`, `@After` o `@Validate` sin ruta ni evento, si un middleware nombrado
   no existe, o si `@Endpoint`/`@Event` están mal declarados.
 - `fxl` no toca un controlador que ya exista.
+- El servidor, los workers, los sockets y los comandos esperan a las bibliotecas asíncronas; si una falla, la app
+  termina.
+- Los errores responden `{ "error": { "code", "message", "details"? } }`, igual que la validación. En una compilación
+  (`fxl build`) un 5xx no expone mensaje ni traza; queda en el registro. `events.onError` sigue corriendo antes.
+- `fxl build` y `fxl start` fallan si falta `experimentalDecorators`.
+- El proceso de workers se relanza (sin espera la primera vez, hasta 10 s si sigue cayendo); mientras tanto las
+  llamadas fallan con `FXL_WORKER_UNAVAILABLE`.
+- En Sockets, `connect` que devuelve `false` o lanza un error desconecta al cliente.
+- Requiere Node 22 (`engines`), que es para lo que se compila.
+
+**1.5.0 lista para publicar:** CI en `.github/workflows/ci.yml` (Linux y Windows, Node 22 y 24; aún sin correr),
+cambios en `package/CHANGELOG.md` y el paquete empaquetado probado en una app nueva, sin vulnerabilidades conocidas.
+En el ejemplo queda un aviso de `tar`, que llega con `sqlite3` y no se publica.
+
+Vistos al corregir y sin resolver: con un `connect` asíncrono, los eventos que el cliente envíe antes de que termine se
+pierden (leído, sin prueba); las rutas inexistentes responden el 404 en HTML de Express.
 
 ## F4.1 — Poder confiar en el framework
 

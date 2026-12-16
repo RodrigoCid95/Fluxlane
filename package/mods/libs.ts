@@ -21,8 +21,10 @@ for (const [key, lib] of Object.entries<any>(libsModule)) {
   }
 }
 
+// Si una biblioteca falla, la app no arranca.
 const ready = Promise.all(pending).catch(err => {
   console.error(err)
+  process.exit(1)
 })
 
 export default (name: string) => instances[name]
