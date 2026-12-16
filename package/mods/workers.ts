@@ -1,3 +1,4 @@
+import { assertRoutes } from '../injects/meta.js'
 import EventEmitter from 'node:events'
 import * as workersControllers from 'workers'
 import getConfig from './configs'
@@ -59,8 +60,7 @@ function resolveMiddlewares(middlewares: any[], controller: any, Controller: any
   for (const middleware of middlewares) {
     if (typeof middleware === 'string') {
       if (!controller[middleware]) {
-        console.error(`El middleware ${middleware} no está declarado dentro de ${Controller.name}`)
-        continue
+        throw new Error(`El middleware ${middleware} no está declarado dentro de ${Controller.name}`)
       }
       resolved.push(controller[middleware].bind(controller))
     } else {
@@ -79,6 +79,7 @@ function injectGetter(target: any, propertyKey: string, getValue: () => any) {
 
 const values = Object.values<any>(workersControllers)
 for (const Controller of values) {
+  if (Controller.prototype) assertRoutes(Controller)
   if (Controller.prototype && Controller.prototype.$routes) {
     let $namespace: string = Controller.name || 'global'
     if (Controller.$namespace) {

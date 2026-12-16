@@ -1,3 +1,4 @@
+import { assertRoutes } from '../injects/meta.js'
 import express from 'express'
 import * as httpControllers from 'http'
 import getConfig from './configs'
@@ -39,6 +40,7 @@ function injectGetter(target: any, propertyKey: string, getValue: () => any) {
 for (const controllerName of controllersName) {
   const Controller = httpControllers[controllerName]
   if (Controller.prototype) {
+    assertRoutes(Controller)
     let namespace: string[] | undefined = undefined
     if (Controller.$namespace) {
       namespace = Controller.$namespace
@@ -95,8 +97,7 @@ for (const controllerName of controllersName) {
         for (const bm of bMiddlewares) {
           if (typeof bm === 'string') {
             if (!controller[bm]) {
-              console.error(`El middleware ${bm} no está declarado dentro de ${Controller.name}`)
-              continue
+              throw new Error(`El middleware ${bm} no está declarado dentro de ${Controller.name}`)
             }
             before.push(controller[bm].bind(controller))
           } else {
@@ -106,8 +107,7 @@ for (const controllerName of controllersName) {
         for (const am of aMiddlewares) {
           if (typeof am === 'string') {
             if (!controller[am]) {
-              console.error(`El middleware ${am} no está declarado dentro de ${Controller.name}`)
-              continue
+              throw new Error(`El middleware ${am} no está declarado dentro de ${Controller.name}`)
             }
             after.push(controller[am].bind(controller))
           } else {

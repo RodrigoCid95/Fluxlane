@@ -1,3 +1,4 @@
+import { assertRoutes } from '../injects/meta.js'
 import type { Server } from 'socket.io'
 import * as socketsControllers from 'sockets'
 import getConfig from './configs'
@@ -43,6 +44,7 @@ const loadNamespaces = (io: Server) => {
   for (const controllerName of indices) {
     const Controller = socketsControllers[controllerName]
     if (Controller.prototype) {
+      assertRoutes(Controller)
       const namespace: any = {
         value: io,
         onConnectCallbacks: undefined,
@@ -102,8 +104,7 @@ const loadNamespaces = (io: Server) => {
         for (const bm of bMiddlewares) {
           if (typeof bm === 'string') {
             if (!controller[bm]) {
-              console.error(`El middleware ${bm} no está declarado dentro de ${Controller.name}`)
-              continue
+              throw new Error(`El middleware ${bm} no está declarado dentro de ${Controller.name}`)
             }
             before.push(controller[bm].bind(controller))
           } else {
@@ -113,8 +114,7 @@ const loadNamespaces = (io: Server) => {
         for (const am of aMiddlewares) {
           if (typeof am === 'string') {
             if (!controller[am]) {
-              console.error(`El middleware ${am} no está declarado dentro de ${Controller.name}`)
-              continue
+              throw new Error(`El middleware ${am} no está declarado dentro de ${Controller.name}`)
             }
             after.push(controller[am].bind(controller))
           } else {
