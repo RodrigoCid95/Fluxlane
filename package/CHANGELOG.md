@@ -1,3 +1,17 @@
+## 1.7.1
+
+### Cambiado
+
+- El decorador `@Event` de Sockets y Workers se llama `@Listener`. Su nombre chocaba con el `Event` de JavaScript: no
+  pasaba la revisión de tipos y, dentro de esos controladores, `new Event()` llamaba al decorador. Cambia `@Event` por
+  `@Listener`; las opciones son las mismas.
+
+### Corregido
+
+- **Seguridad:** los errores de Sockets ya no envían la traza al cliente en una compilación. Como en HTTP, un error
+  interno responde `{ "code": "FXL_INTERNAL", "message": "Error interno" }`, y un `FluxError` con estado 4xx llega con
+  `code`, `message` y `details`. Los mensajes que el cliente deba ver tienen que lanzarse con `FluxError`.
+
 ## 1.7.0
 
 ### Cambiado

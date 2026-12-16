@@ -75,7 +75,7 @@ declare global {
   function On(nameEvent: 'connect' | 'disconnect' | string): (target: Object, propertyKey: string) => void
   function After<C = any>(middleware: Array<keyof C | FXLSockets.Middleware>): (target: Object, propertyKey: string) => void
   function Before<C = any>(middleware: Array<keyof C | FXLSockets.Middleware>): (target: Object, propertyKey: string) => void
-  function Event<C = any>(options: FXLSockets.EventOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
+  function Listener<C = any>(options: FXLSockets.EventOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
   /**
    * Web socket.
    */

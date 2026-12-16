@@ -23,7 +23,7 @@ declare global {
   function Middlewares<C = any>(mws?: FXLWorkers.Middlewares<C>): <T extends new (...args: any[]) => {}>(constructor: T) => void
   function After<C = any>(middleware: Array<keyof C | FXLWorkers.Middleware>): (target: Object, propertyKey: string) => void
   function Before<C = any>(middleware: Array<keyof C | FXLWorkers.Middleware>): (target: Object, propertyKey: string) => void
-  function Event<C = any>(options: FXLWorkers.EventOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
+  function Listener<C = any>(options: FXLWorkers.EventOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
 }
 
 export { }

@@ -1,6 +1,21 @@
 import { onShutdown } from './lifecycle.js'
 import { serializeError } from './errors.js'
 
+/**
+ * Lo que se le dice al cliente, como en HTTP: un error con estado 4xx llega con código, mensaje y detalles; cualquier
+ * otro es interno y en una compilación no lleva mensaje ni traza.
+ */
+function clientError(err) {
+  const { message, code, details, stack } = serializeError(err)
+  const status = [err?.status, err?.statusCode].find(s => Number.isInteger(s) && s >= 400 && s < 600) ?? 500
+  if (status < 500) {
+    const error = { code: code ?? 'FXL_REQUEST', message }
+    if (details !== undefined) error.details = details
+    return error
+  }
+  return IS_RELEASE ? { code: 'FXL_INTERNAL', message: 'Error interno' } : { code: 'FXL_INTERNAL', message, stack }
+}
+
 function initSocketsServer({ http, onError = console.error } = {}) {
   const SocketIO = require('socket.io')
   const getConfig = require('./modules/configs').default
@@ -61,7 +76,7 @@ function initSocketsServer({ http, onError = console.error } = {}) {
             }
           } catch (err) {
             const { message, stack } = serializeError(err)
-            let error = { error: { message, stack } }
+            let error = { error: clientError(err) }
             if (events.onBeforeToResponse && reply) {
               error = await events.onBeforeToResponse({ error, socket, nameEvent })
             }
