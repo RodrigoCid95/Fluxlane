@@ -167,7 +167,6 @@ for (const Controller of values) {
   }
 })
 
-!SINGLE_PROCESS && process.stdin.resume()
 // Sin proceso principal no queda a quién atender.
 !SINGLE_PROCESS && process.on('disconnect', () => runShutdown())
 
