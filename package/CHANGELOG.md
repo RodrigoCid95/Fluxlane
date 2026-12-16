@@ -1,3 +1,15 @@
+## 1.9.0
+
+### Añadido
+
+- Clases middleware: en `before` y `after` se puede pasar una clase con un método `use`, que admite `@Config`,
+  `@Library` y `@Service`.
+- Tipo `Libraries<'nombre'>` para las propiedades con `@Library`, como `Services<'nombre'>`.
+
+### Corregido
+
+- Un controlador ya no pierde lo inyectado desde una clase base que comparte con otro controlador.
+
 ## 1.8.2
 
 ### Corregido

@@ -33,15 +33,24 @@ declare global {
     }
     type ErrorMiddleware<S = {}> = (error: ResponseError, req: Request<S>, res: FXLHTTP.Response, next: Next) => unknown
     type Middleware<S = {}> = (req: FXLHTTP.Request<S>, res: FXLHTTP.Response, next: Next) => unknown
+    /** Clase middleware: admite `@Config`, `@Library` y `@Service`. */
+    interface MiddlewareClass<S = {}> {
+      use(req: Request<S>, res: FXLHTTP.Response, next: Next): unknown
+    }
+    /** Como `MiddlewareClass`, para errores: `use` debe declarar los cuatro parámetros. */
+    interface ErrorMiddlewareClass<S = {}> {
+      use(error: ResponseError, req: Request<S>, res: FXLHTTP.Response, next: Next): unknown
+    }
+    type MiddlewareConstructor = new () => MiddlewareClass<any> | ErrorMiddlewareClass<any>
     interface Middlewares<C = any> {
-      before?: Array<keyof C | FXLHTTP.Middleware>
-      after?: Array<keyof C | FXLHTTP.Middleware>
+      before?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.MiddlewareConstructor>
+      after?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.MiddlewareConstructor>
     }
     interface EndpointOptions<C = any> {
       method?: 'get' | 'post' | 'put' | 'delete' | 'all'
       path?: string
-      before?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware>
-      after?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware>
+      before?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware | FXLHTTP.MiddlewareConstructor>
+      after?: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware | FXLHTTP.MiddlewareConstructor>
       validate?: FluxValidator
     }
     type EngineTemplates = {
@@ -172,8 +181,8 @@ declare global {
   }
   type VIEWS = VIEW[]
   function View(path?: string, options?: object): (target: Object, propertyKey: string) => void
-  function After<C = any>(middleware: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware>): (target: Object, propertyKey: string) => void
-  function Before<C = any>(middleware: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware>): (target: Object, propertyKey: string) => void
+  function After<C = any>(middleware: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware | FXLHTTP.MiddlewareConstructor>): (target: Object, propertyKey: string) => void
+  function Before<C = any>(middleware: Array<keyof C | FXLHTTP.Middleware | FXLHTTP.ErrorMiddleware | FXLHTTP.MiddlewareConstructor>): (target: Object, propertyKey: string) => void
   function Get(path?: string): (target: Object, propertyKey: string) => void
   function Post(path?: string): (target: Object, propertyKey: string) => void
   function Put(path?: string): (target: Object, propertyKey: string) => void

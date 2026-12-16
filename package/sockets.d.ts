@@ -55,14 +55,19 @@ declare global {
       }
     }
     type Middleware = <D = any>({ socket }: FXLSockets.EventArgs<D>) => void
+    /** Clase middleware: admite `@Config`, `@Library` y `@Service`. */
+    interface MiddlewareClass<D = any> {
+      use(args: FXLSockets.EventArgs<D>): unknown
+    }
+    type MiddlewareConstructor = new () => MiddlewareClass
     interface Middlewares<C> {
-      before?: Array<keyof C | FXLSockets.Middleware>
-      after?: Array<keyof C | FXLSockets.Middleware>
+      before?: Array<keyof C | FXLSockets.Middleware | FXLSockets.MiddlewareConstructor>
+      after?: Array<keyof C | FXLSockets.Middleware | FXLSockets.MiddlewareConstructor>
     }
     interface EventOptions<C = any> {
       name: string
-      before?: Array<keyof C | FXLSockets.Middleware>
-      after?: Array<keyof C | FXLSockets.Middleware>
+      before?: Array<keyof C | FXLSockets.Middleware | FXLSockets.MiddlewareConstructor>
+      after?: Array<keyof C | FXLSockets.Middleware | FXLSockets.MiddlewareConstructor>
       validate?: FluxValidator
     }
     interface EventArgs<T = any> {
@@ -73,8 +78,8 @@ declare global {
   }
   function Middlewares<C = any>(mws?: FXLSockets.Middlewares<C>): <T extends new (...args: any[]) => {}>(constructor: T) => void
   function On(nameEvent: 'connect' | 'disconnect' | string): (target: Object, propertyKey: string) => void
-  function After<C = any>(middleware: Array<keyof C | FXLSockets.Middleware>): (target: Object, propertyKey: string) => void
-  function Before<C = any>(middleware: Array<keyof C | FXLSockets.Middleware>): (target: Object, propertyKey: string) => void
+  function After<C = any>(middleware: Array<keyof C | FXLSockets.Middleware | FXLSockets.MiddlewareConstructor>): (target: Object, propertyKey: string) => void
+  function Before<C = any>(middleware: Array<keyof C | FXLSockets.Middleware | FXLSockets.MiddlewareConstructor>): (target: Object, propertyKey: string) => void
   function Listener<C = any>(options: FXLSockets.EventOptions<C>): (target: Object, propertyKey: string, descriptor?: any) => any
   /**
    * Web socket.

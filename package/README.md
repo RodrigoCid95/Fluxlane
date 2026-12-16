@@ -35,6 +35,47 @@ export const REQUIRED_ENV = ['SESSION_SECRET']
 Las comprobaciones de salud se registran desde las bibliotecas: `healthCheck('db', () => pool.query('SELECT 1'))`.
 La ruta de salud es pública: responde antes que los middlewares de la app.
 
+## Clases middleware
+
+En `before` y `after` (de `@Before`, `@After`, `@Middlewares`, `@Endpoint` y `@Listener`) se puede pasar, además de una
+función o del nombre de un método, una clase con un método `use`. Admite `@Config`, `@Library` y `@Service`:
+
+```ts
+export class VerifySession implements FXLHTTP.MiddlewareClass {
+  @Service('Sessions') private sessions: Services<'Sessions'>
+
+  async use(req: FXLHTTP.Request, res: FXLHTTP.Response, next: Next) {
+    if (await this.sessions.isValid(req.session)) return next()
+    res.redirect('/login')
+  }
+}
+
+export class IndexController {
+  @Before([VerifySession])
+  @Get('/')
+  index(req: FXLHTTP.Request, res: FXLHTTP.Response) { res.json(true) }
+}
+```
+
+- Se crea una sola instancia de cada clase, sin argumentos en el constructor.
+- En HTTP, un `use` con cuatro parámetros `(error, req, res, next)` atiende errores (`FXLHTTP.ErrorMiddlewareClass`).
+- En Sockets y Workers, `use` recibe los mismos argumentos que el evento (`FXLSockets.MiddlewareClass`,
+  `FXLWorkers.MiddlewareClass`) y, si devuelve un valor, corta la cadena.
+
+## Bibliotecas
+
+Lo que se exporta en `libraries` se inyecta con `@Library` y se tipa con `Libraries<'nombre'>`:
+
+```ts
+// libraries/index.ts
+export class Mailer { send(to: string) {} }
+export async function db() { return createPool(env('DATABASE_URL')) }
+
+// en un controlador, servicio o clase middleware
+@Library('Mailer') private mailer: Libraries<'Mailer'>   // Mailer
+@Library('db') private db: Libraries<'db'>               // lo que resuelve la promesa de db()
+```
+
 ## En cada petición
 
 - `req.id`: el de la cabecera `X-Request-Id` o uno nuevo; la respuesta lo devuelve.

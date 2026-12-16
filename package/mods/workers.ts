@@ -1,4 +1,5 @@
 import { assertRoutes } from '../injects/meta.js'
+import { createMiddlewareResolver } from '../injects/class-middlewares.js'
 import EventEmitter from 'node:events'
 import * as workersControllers from 'workers'
 import getConfig from './configs'
@@ -9,11 +10,8 @@ declare const SINGLE_PROCESS: boolean
 declare const runShutdown: (signal?: string) => Promise<void>
 declare const serializeError: (error: any) => WorkerError
 declare const getConfigs: any
-declare const clearConfigs: any
 declare const getLibraries: any
-declare const clearLibraries: any
 declare const getServices: any
-declare const clearServices: any
 
 const workersEmitter = new EventEmitter()
 const responseEmitter = new EventEmitter()
@@ -56,21 +54,6 @@ class Pipeline {
   }
 }
 
-function resolveMiddlewares(middlewares: any[], controller: any, Controller: any) {
-  const resolved: any[] = []
-  for (const middleware of middlewares) {
-    if (typeof middleware === 'string') {
-      if (!controller[middleware]) {
-        throw new Error(`El middleware ${middleware} no está declarado dentro de ${Controller.name}`)
-      }
-      resolved.push(controller[middleware].bind(controller))
-    } else {
-      resolved.push(middleware.bind(controller))
-    }
-  }
-  return resolved
-}
-
 function injectGetter(target: any, propertyKey: string, getValue: () => any) {
   Object.defineProperty(target, propertyKey, {
     get: getValue,
@@ -78,6 +61,7 @@ function injectGetter(target: any, propertyKey: string, getValue: () => any) {
   })
 }
 
+const resolveMiddlewares = createMiddlewareResolver({ getConfig, getLib, getService })
 const values = Object.values<any>(workersControllers)
 for (const Controller of values) {
   if (Controller.prototype) assertRoutes(Controller)
@@ -104,13 +88,10 @@ for (const Controller of values) {
     }
     const configs = getConfigs(Controller)
     const eConfigs = Object.entries<string>(configs)
-    clearConfigs(Controller)
     const libraries = getLibraries(Controller)
     const eLibraries = Object.entries<string>(libraries)
-    clearLibraries(Controller)
     const services = getServices(Controller)
     const eServices = Object.entries<string>(services)
-    clearServices(Controller)
     const controller = new Controller()
     if (eConfigs.length > 0) {
       for (const [propertyKey, name] of eConfigs) {
