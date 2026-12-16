@@ -53,4 +53,5 @@ jobs:
       - run: npm ci
       - run: npm test --workspace=fluxlane -- test/mysql-example
         env:
-          FXL_TEST_MYSQL_URL: mysql://root:solo-ci@127.0.0.1:3306/fluxlane_test
+          # MySQL 8 sin TLS pide permitir la llave pública; aquí es una base local y desechable.
+          FXL_TEST_MYSQL_URL: mysql://root:solo-ci@127.0.0.1:3306/fluxlane_test?allowPublicKeyRetrieval=true
