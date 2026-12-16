@@ -33,11 +33,12 @@ function Validate(validator) {
   }
 }
 
-function Event(options = {}) {
+// No se llama `Event`: taparía el `Event` de JavaScript en los controladores y sus tipos chocarían.
+function Listener(options = {}) {
   return (target, propertyKey, descriptor) => {
     const { name, before = [], after = [], validate } = options
     if (!name) {
-      throw new Error(`@Event: falta "name" en "${target.constructor.name}.${propertyKey}".`)
+      throw new Error(`@Listener: falta "name" en "${target.constructor.name}.${propertyKey}".`)
     }
     const meta = getMeta(target, propertyKey)
     meta.before.unshift(...before)
@@ -51,4 +52,4 @@ function Event(options = {}) {
   }
 }
 
-export { Before, After, Validate, Event }
+export { Before, After, Validate, Listener }
