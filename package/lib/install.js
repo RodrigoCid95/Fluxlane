@@ -1,15 +1,14 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { prompt } = require('inquirer').default
+const npm = require('./npm')
 
 const install = async (name, dev = false) => {
-  const { execFileSync } = require('node:child_process')
   const args = ['i', name]
   if (dev) {
     args.push('-D')
   }
-  const result = execFileSync('npm', args, { encoding: 'utf-8', cwd: process.cwd() })
-  console.log(result)
+  console.log(npm(args))
 }
 module.exports = async (config, log) => {
   const { mods = [], boot } = config

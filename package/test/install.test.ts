@@ -5,6 +5,7 @@ import path from 'node:path'
 import { createFixture } from './helpers'
 
 const fxl = path.resolve(__dirname, '..', 'lib', 'index.js')
+const npm = path.resolve(__dirname, '..', 'lib', 'npm.js')
 
 /** Proyecto ya configurado y con dependencias, para que `fxl` no pregunte ni instale nada. */
 function project(mods: string[], files: Record<string, string>) {
@@ -21,17 +22,39 @@ function project(mods: string[], files: Record<string, string>) {
   }, mods)
 }
 
-function runInit(dir: string) {
-  const env = { ...process.env }
+function runInit(dir: string, extra: Record<string, string> = {}) {
+  const env: NodeJS.ProcessEnv = { ...process.env }
   for (const key of Object.keys(env)) {
-    if (/^(pwd|npm_package_json)$/i.test(key)) delete env[key]
+    if (/^(pwd|npm_package_json|npm_execpath)$/i.test(key)) delete env[key]
   }
-  execFileSync(process.execPath, [fxl], { cwd: dir, env, stdio: 'pipe', timeout: 20000 })
+  execFileSync(process.execPath, [fxl], { cwd: dir, env: { ...env, ...extra }, stdio: 'pipe', timeout: 20000 })
 }
 
 const read = (dir: string, file: string) => fs.readFileSync(path.join(dir, file), 'utf-8')
 
 describe('fxl sin argumentos', () => {
+  it('instala las dependencias que faltan sin perder el rango de versión', () => {
+    const dir = createFixture({
+      'package.json': JSON.stringify({ name: 'fixture', version: '1.0.0', fxl: { mods: ['http'], boot: 'auto', omitAuto: false } }),
+      '.vscode/settings.json': '{}',
+      // Un npm de mentira: anota lo que le piden en lugar de instalar.
+      'npm-cli.js': "require('node:fs').appendFileSync('npm.log', process.argv.slice(2).join(' ') + '\\n')"
+    }, ['http'])
+    runInit(dir, { npm_execpath: path.join(dir, 'npm-cli.js') })
+    expect(read(dir, 'npm.log').trim().split('\n')).toEqual([
+      'i express@^5.2.1',
+      'i @types/express@^5.0.6 -D',
+      'i @types/node -D',
+      'i fluxlane -D'
+    ])
+  })
+
+  it('encuentra npm aunque no venga npm_execpath', () => {
+    const script = `delete process.env.npm_execpath; process.stdout.write(require(${JSON.stringify(npm)})(['--version']))`
+    const version = execFileSync(process.execPath, ['-e', script], { encoding: 'utf-8', timeout: 20000 })
+    expect(version.trim()).toMatch(/^\d+\.\d+\.\d+/)
+  })
+
   it('no sobrescribe los controladores existentes', () => {
     const files = {
       'controllers/http/index.ts': '// http',
