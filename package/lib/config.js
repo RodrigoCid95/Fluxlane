@@ -27,8 +27,7 @@ module.exports = async (isDebugging = false) => {
   const packageJsonPath = process.env.npm_package_json || path.join(process.cwd(), 'package.json')
   process.env.npm_package_json = packageJsonPath
   if (!fs.existsSync(packageJsonPath)) {
-    const { execFileSync } = require('node:child_process')
-    execFileSync('npm', ['init', '-y'], { encoding: 'utf-8', cwd: process.cwd() })
+    require('./npm')(['init', '-y'])
   }
   const pkg = require(packageJsonPath)
   const { fxl = {} } = pkg

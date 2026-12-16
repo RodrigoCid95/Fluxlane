@@ -1,3 +1,10 @@
+## 1.8.2
+
+### Corregido
+
+- `fxl` ya instala las dependencias en Windows. Antes fallaba con `Error: spawnSync npm ENOENT`, porque ahí `npm` es un
+  `.cmd`.
+
 ## 1.8.1
 
 ### Corregido
