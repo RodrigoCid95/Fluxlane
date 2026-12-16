@@ -1,3 +1,47 @@
+## 1.6.0
+
+### Añadido
+
+- `dist/app.js` exporta `createApp()`: arma la app HTTP sin escuchar, para probar rutas. Espera las bibliotecas, corre
+  los hooks de arranque y devuelve `{ app, close }`. No usa `main.ts` ni los Sockets.
+  ```js
+  const { createApp } = require('./dist/app.js')
+  const { app, close } = await createApp()
+  const server = app.listen(0)
+  // ...peticiones...
+  server.close()
+  await close()
+  ```
+- Revisión de tipos en la compilación: `fxl build --typecheck` o `"typecheck": true` en `fxl`. Necesita `typescript`
+  en el proyecto.
+- Apagado con plazo: se dejan de aceptar conexiones y se esperan las peticiones en curso hasta `shutdownTimeout`
+  (10 s por defecto, en la configuración `HTTP`); después se cortan. Si un hook no termina, el proceso sale a los 5 s
+  más.
+- `timeouts: { request, headers, keepAlive }` en la configuración `HTTP`. `request` es el plazo para recibir la
+  petición, no para responderla.
+- `req.signal`: se activa si la conexión se cierra antes de responder.
+  `await fetch(url, { signal: AbortSignal.any([req.signal, AbortSignal.timeout(45000)]) })`
+- Id de petición: `req.id` y cabecera `X-Request-Id` (se respeta el que llega si es corto y sin espacios).
+- `accessLog: true` en la configuración `HTTP`: una línea JSON por petición (id, método, ruta sin consulta, código y
+  duración).
+- `health: true` (o `{ path, timeout }`) en la configuración `HTTP`: `GET /health` responde 200, o 503 si falla una
+  comprobación. Se añaden desde las bibliotecas con `healthCheck('db', () => pool.query('SELECT 1'))`.
+- `export const REQUIRED_ENV = ['SESSION_SECRET']` en la configuración: si falta alguna, la app no arranca.
+
+### Cambiado
+
+- Los errores 5xx se registran con el id de la petición.
+- Una ruta que no existe responde 404 en JSON (`FXL_NOT_FOUND`), no en HTML.
+- Al apagar, los Sockets se desconectan y los hooks `onShutdown` de la app corren después de las peticiones en curso.
+
+- Sin terminal (CI, hosting), `fxl` ya no pregunta: si falta `fxl.mods` o `fxl.boot` termina con error, y `omitAuto`
+  vale `false`.
+
+### Corregido
+
+- En Sockets, los eventos enviados mientras `connect` sigue en curso ya no se pierden: se atienden al aceptar la
+  conexión, y `disconnect` se ejecuta aunque el cliente se vaya durante `connect`.
+
 ## 1.5.0
 
 ### Cambios que pueden romper

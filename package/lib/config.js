@@ -39,7 +39,8 @@ module.exports = async (isDebugging = false) => {
     loader = {},
     mods = [],
     outDir,
-    singleProcess
+    singleProcess,
+    typecheck
   } = fxl
   const typeFlag = getFlag('mods') || getFlag('m')
   if (typeof typeFlag === 'string') {
@@ -47,6 +48,19 @@ module.exports = async (isDebugging = false) => {
     if (typeFiltered.length > 0) {
       mods = typeFiltered
     }
+  }
+  const bootFlag = getFlag('boot') || getFlag('b')
+  if (typeof bootFlag === 'string') {
+    if (['manual', 'auto'].includes(bootFlag)) {
+      boot = bootFlag
+    }
+  }
+  // Sin terminal (CI, el hosting) no hay a quién preguntar.
+  const interactive = Boolean(process.stdin.isTTY)
+  const missing = [mods.length === 0 && 'mods', !boot && 'boot'].filter(Boolean)
+  if (!interactive && missing.length > 0) {
+    console.error(`Falta ${missing.map(name => `"fxl.${name}"`).join(' y ')} en package.json (mods: http, sockets, workers, cli; boot: auto o manual).`)
+    process.exit(1)
   }
   if (mods.length === 0) {
     const { modsProject } = await prompt([
@@ -70,12 +84,6 @@ module.exports = async (isDebugging = false) => {
     ])
     mods = modsProject
   }
-  const bootFlag = getFlag('boot') || getFlag('b')
-  if (typeof bootFlag === 'string') {
-    if (['manual', 'auto'].includes(bootFlag)) {
-      boot = bootFlag
-    }
-  }
   if (!boot) {
     const { bootProject } = await prompt([
       {
@@ -93,6 +101,9 @@ module.exports = async (isDebugging = false) => {
   const omitAutoFlag = getFlag('omit-auto') || getFlag('oa')
   if (typeof omitAutoFlag === 'boolean') {
     omitAuto = omitAutoFlag
+  }
+  if (omitAuto === undefined && !interactive) {
+    omitAuto = false
   }
   if (omitAuto === undefined) {
     const { omitAutoProject } = await prompt([
@@ -121,6 +132,9 @@ module.exports = async (isDebugging = false) => {
   } else {
     outDir = path.resolve(process.cwd(), outDir)
   }
-  const config = { mods, boot, resources, loader, omitAuto, outDir, singleProcess }
+  if (getFlag('typecheck') === true) {
+    typecheck = true
+  }
+  const config = { mods, boot, resources, loader, omitAuto, outDir, singleProcess, typecheck }
   return config
 }

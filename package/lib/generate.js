@@ -197,6 +197,27 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
     outfile: path.join(dist, 'main.js'),
     ext: ['./modules/*']
   })
+  if (mods.includes('http')) {
+    modules.push({
+      name: 'App (createApp)',
+      input: path.join(modsPath, 'main.app.ts'),
+      inject: [
+        path.join(injectables, 'main.configs.js'),
+        path.join(injectables, 'main.http.js'),
+        path.join(injectables, 'main.workers.js'),
+        path.join(injectables, 'errors.js'),
+        path.join(injectables, 'logger.js'),
+        path.join(injectables, 'lifecycle.js')
+      ],
+      define: {
+        IS_WORKERS: mods.includes('workers') ? 'true' : 'false',
+        IS_RELEASE: isRelease ? 'true' : 'false',
+        SINGLE_PROCESS: singleProcess ? 'true' : 'false'
+      },
+      outfile: path.join(dist, 'app.js'),
+      ext: ['./modules/*']
+    })
+  }
   if (mods.includes('cli')) {
     modules.push({
       name: 'CLI Boot',

@@ -23,25 +23,26 @@ function initSocketsServer({ http, onError = console.error } = {}) {
   const namespaces = loadRouters(io)
 
   for (const { value: namespace, onConnectCallbacks, routes, onDisconnectCallbacks } of namespaces) {
-    namespace.on("connection", async (socket) => {
-      if (events.onConnect) {
-        await events.onConnect({ socket, namespace, io })
-      }
-      if (onConnectCallbacks) {
+    namespace.on("connection", (socket) => {
+      // Los oyentes se registran ya, sin esperar a `connect`: un evento que llegue mientras tanto no se pierde, se
+      // atiende cuando la conexión se acepta.
+      const accept = async () => {
         try {
-          const result = await onConnectCallbacks.run({ data: null, socket, nameEvent: 'connect' })
-          if (result === false) {
-            socket.disconnect(true)
-            return
+          if (events.onConnect) {
+            await events.onConnect({ socket, namespace, io })
           }
+          const result = await onConnectCallbacks?.run({ data: null, socket, nameEvent: 'connect' })
+          if (result !== false) return true
         } catch (error) {
           onError(error)
-          socket.disconnect(true)
-          return
         }
+        socket.disconnect(true)
+        return false
       }
+      let accepted
       for (const { nameEvent, pipeline } of routes) {
         socket.on(nameEvent, async (...args) => {
+          if (!await accepted) return
           let reply = null
           if (typeof args[args.length - 1] === 'function') {
             reply = args.pop()
@@ -73,6 +74,7 @@ function initSocketsServer({ http, onError = console.error } = {}) {
         })
       }
       socket.on("disconnect", async reason => {
+        if (!await accepted) return
         if (onDisconnectCallbacks) {
           await onDisconnectCallbacks.run({ data: reason, socket, nameEvent: 'disconnect' })
         }
@@ -80,9 +82,15 @@ function initSocketsServer({ http, onError = console.error } = {}) {
           events.onDisconnect({ reason, socket, io })
         }
       })
+      accepted = accept()
     })
   }
-  onShutdown(() => new Promise(resolve => io.close(() => resolve())))
+  // Con HTTP, el servidor lo cierra su propio hook (que espera las peticiones); aquí solo se sueltan los clientes.
+  onShutdown(() => {
+    if (!http) return new Promise(resolve => io.close(() => resolve()))
+    io.disconnectSockets(true)
+    io.engine.close()
+  })
   return io
 }
 

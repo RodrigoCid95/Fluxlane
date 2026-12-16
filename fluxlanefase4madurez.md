@@ -64,6 +64,8 @@ pierden (leído, sin prueba); las rutas inexistentes responden el 404 en HTML de
 5. **Revisión de tipos** en `fxl build` (opcional, con `tsc --noEmit`): esbuild no comprueba tipos.
 6. **`fxl` sin preguntas:** con la salida no interactiva, `build` falla con mensaje en lugar de preguntar.
 
+**Avance 1.6.0 (rama `v1.6.0`):** hechos el 4 (`createApp()` en `dist/app.js`), el 5 y el 6.
+
 ## F4.2 — Lo que necesita el proxy
 
 1. **Apagado ordenado con plazo:** dejar de aceptar, esperar las peticiones en curso hasta N segundos y cortar.
@@ -75,6 +77,12 @@ pierden (leído, sin prueba); las rutas inexistentes responden el 404 en HTML de
 6. **Validar la configuración al arrancar:** variables obligatorias; si faltan, no arranca.
 
 Límites de uso, verificación de firmas y MySQL: código de la aplicación (middleware y bibliotecas), no del framework.
+
+**Avance 1.6.0:** hechos del 1 al 6. Pendiente visto al hacerlo: con Ctrl+C en una terminal, la señal llega
+también al proceso de workers, que termina sin esperar; con `singleProcess: true` no pasa.
+
+**1.6.0 cerrada en la rama `v1.6.0`:** además, los eventos de Sockets ya no se pierden y el 404 responde en JSON.
+Falta subirla, ver el CI y publicar.
 
 ## F4.3 — Lo que necesita el monitoreo
 

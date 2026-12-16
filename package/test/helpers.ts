@@ -63,6 +63,7 @@ export async function start(dir: string) {
   const port = await freePort()
   const child = spawn(process.execPath, ['dist/main.js'], { cwd: dir, env: childEnv({ PORT: String(port) }) })
   let output = ''
+  const exited = new Promise<number | null>(resolve => child.on('exit', code => resolve(code)))
   const listening = await new Promise<boolean>(resolve => {
     const onData = (chunk: Buffer) => {
       output += chunk.toString()
@@ -74,6 +75,7 @@ export async function start(dir: string) {
   })
   return {
     listening,
+    exited,
     url: `http://localhost:${port}`,
     output: () => output,
     stop: () => { child.kill() }
