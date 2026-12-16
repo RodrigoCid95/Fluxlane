@@ -22,7 +22,7 @@ function loadEnv() {
   const g = globalThis
   if (g.__fxlEnvLoaded) return
   g.__fxlEnvLoaded = true
-  const file = path.resolve(process.env.PWD || process.cwd(), process.env.FXL_ENV_FILE || '.env')
+  const file = path.resolve(process.cwd(), process.env.FXL_ENV_FILE || '.env')
   if (!fs.existsSync(file)) return
   const parsed = parseEnv(fs.readFileSync(file, 'utf-8'))
   for (const [key, value] of Object.entries(parsed)) {

@@ -3,7 +3,7 @@ const path = require('node:path')
 const { fork } = require('node:child_process')
 
 module.exports = async (config, args, log) => {
-  const cwd = process.env.PWD || process.cwd()
+  const cwd = process.cwd()
   if (!config.mods.includes('cli')) {
     console.error('El módulo "cli" no está activado. Agrégalo a fxl.mods en package.json.')
     process.exit(1)

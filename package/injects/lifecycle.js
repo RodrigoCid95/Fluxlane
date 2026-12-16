@@ -17,7 +17,14 @@ function getRegistry() {
     await run('shutdown', signal)
     process.exit(0)
   }
-  for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => runShutdown(sig))
+  // En el proceso de workers manda el principal, que avisa cuando ya atendió sus peticiones. Una señal que llega a
+  // ambos (Ctrl+C) no lo corta antes; si el aviso no llega, se apaga solo.
+  const isWorkerProcess = process.env.FXL_WORKER === '1'
+  delete process.env.FXL_WORKER
+  for (const sig of ['SIGTERM', 'SIGINT']) {
+    if (isWorkerProcess) process.on(sig, () => setTimeout(() => runShutdown(sig), 30000).unref())
+    else process.once(sig, () => runShutdown(sig))
+  }
   g.__fxlLifecycle = { hooks, run, runShutdown }
   return g.__fxlLifecycle
 }
@@ -29,6 +36,7 @@ function onShutdown(hook) { getRegistry().hooks.shutdown.push(hook) }
 function healthCheck(name, check) { (globalThis.__fxlHealthChecks ??= new Map()).set(name, check) }
 function emitBoot(arg)    { return getRegistry().run('boot', arg) }
 function emitReady(arg)   { return getRegistry().run('ready', arg) }
+function runShutdown(signal) { return getRegistry().runShutdown(signal) }
 function emitShutdown(arg) { return getRegistry().run('shutdown', arg) }
 
-export { onBoot, onReady, onShutdown, healthCheck, emitBoot, emitReady, emitShutdown }
+export { onBoot, onReady, onShutdown, healthCheck, emitBoot, emitReady, emitShutdown, runShutdown }

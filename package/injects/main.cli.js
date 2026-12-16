@@ -1,6 +1,7 @@
 import { parseArgv, validateArgs } from './cli.js'
 import { logger } from './logger.js'
 import { serializeError } from './errors.js'
+import { emitShutdown } from './lifecycle.js'
 
 function printHelp(registry) {
   console.log('\nComandos disponibles:\n')
@@ -11,6 +12,13 @@ function printHelp(registry) {
     }
   }
   console.log('')
+}
+
+/** Cierra lo que abrieron las bibliotecas (`onShutdown`) antes de salir, sin quedarse colgado por un hook. */
+async function finish(code) {
+  setTimeout(() => process.exit(code), 10000).unref()
+  await emitShutdown()
+  process.exit(code)
 }
 
 async function runCli(argv) {
@@ -30,13 +38,13 @@ async function runCli(argv) {
     let args = parseArgv(rest, cmd.schema)
     if (cmd.schema) args = validateArgs(args, cmd.schema)
     await cmd.handler(args)
-    process.exit(0)
   } catch (error) {
     const { message, details } = serializeError(error)
     logger.error(message)
     if (details) logger.error(JSON.stringify(details, null, 2))
-    process.exit(1)
+    return finish(1)
   }
+  await finish(0)
 }
 
 export { runCli }

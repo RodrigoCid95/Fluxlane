@@ -31,7 +31,7 @@ function assertDecorators(cwd) {
 }
 
 module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, watch = undefined) => {
-  const { PWD = process.cwd() } = process.env
+  const PWD = process.cwd()
   assertDecorators(PWD)
   const injectables = path.resolve(__dirname, '..', 'injects')
   const modsPath = path.resolve(__dirname, '..', 'mods')
@@ -58,6 +58,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       input: path.join(modsPath, 'libs.ts'),
       inject: [
         path.join(injectables, 'configs.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js')
@@ -75,6 +76,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       inject: [
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'services.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js')
@@ -95,6 +97,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'controllers.js'),
         path.join(injectables, 'controllers.http.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js'),
@@ -117,6 +120,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
         path.join(injectables, 'middlewares.js'),
         path.join(injectables, 'controllers.js'),
         path.join(injectables, 'controllers.sockets.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js'),
@@ -139,6 +143,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
         path.join(injectables, 'middlewares.js'),
         path.join(injectables, 'controllers.js'),
         path.join(injectables, 'controllers.workers.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js'),
@@ -161,6 +166,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
         path.join(injectables, 'configs.js'),
         path.join(injectables, 'controllers.js'),
         path.join(injectables, 'cli.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js')
@@ -179,6 +185,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       path.join(injectables, 'main.http.js'),
       path.join(injectables, 'main.sockets.js'),
       path.join(injectables, 'main.workers.js'),
+      path.join(injectables, 'env.js'),
       path.join(injectables, 'errors.js'),
       path.join(injectables, 'logger.js'),
       path.join(injectables, 'lifecycle.js')
@@ -205,6 +212,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
         path.join(injectables, 'main.configs.js'),
         path.join(injectables, 'main.http.js'),
         path.join(injectables, 'main.workers.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js')
@@ -225,6 +233,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       inject: [
         path.join(injectables, 'main.cli.js'),
         path.join(injectables, 'cli.js'),
+        path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
         path.join(injectables, 'lifecycle.js')

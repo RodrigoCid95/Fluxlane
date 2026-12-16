@@ -6,6 +6,7 @@ import getLib, { ready } from './libs'
 import getService from './services'
 
 declare const SINGLE_PROCESS: boolean
+declare const runShutdown: (signal?: string) => Promise<void>
 declare const serializeError: (error: any) => WorkerError
 declare const getConfigs: any
 declare const clearConfigs: any
@@ -153,7 +154,8 @@ for (const Controller of values) {
   }
 }
 
-!SINGLE_PROCESS && process.on('message', async ({ id, nameEvent, data }: Message) => {
+!SINGLE_PROCESS && process.on('message', async ({ id, nameEvent, data, fxl }: Message) => {
+  if (fxl === 'shutdown') return runShutdown()
   const eventNames = workersEmitter.eventNames()
   if (eventNames.includes(nameEvent)) {
     workersEmitter.emit(nameEvent, id, data)
@@ -166,6 +168,8 @@ for (const Controller of values) {
 })
 
 !SINGLE_PROCESS && process.stdin.resume()
+// Sin proceso principal no queda a quién atender.
+!SINGLE_PROCESS && process.on('disconnect', () => runShutdown())
 
 SINGLE_PROCESS && (module.exports.workersEmitter = workersEmitter)
 SINGLE_PROCESS && (module.exports.responseEmitter = responseEmitter)
@@ -174,6 +178,7 @@ interface Message {
   id: string
   nameEvent: string
   data: any
+  fxl?: 'shutdown'
 }
 
 interface WorkerError {

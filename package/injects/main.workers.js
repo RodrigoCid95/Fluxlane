@@ -45,7 +45,7 @@ function initWorkerServer(isGlobal) {
     const spawn = () => {
       if (stopping) return
       const startedAt = Date.now()
-      child = fork(workersPath, process.argv)
+      child = fork(workersPath, process.argv, { env: { ...process.env, FXL_WORKER: '1' } })
       child.on('message', ({ id, result }) => {
         const call = pending.get(id)
         if (!call) {
@@ -84,9 +84,20 @@ function initWorkerServer(isGlobal) {
     // Ctrl+C llega también al hijo: no hay que relanzarlo mientras se apaga.
     process.once('SIGINT', stop)
     process.once('SIGTERM', stop)
+    // Se le pide que cierre (corre sus hooks `onShutdown`) y se espera; si no termina, se corta.
     onShutdown(() => {
       stop()
-      try { child.kill() } catch (_) {}
+      const current = child
+      if (current.exitCode !== null || current.signalCode !== null) return
+      return new Promise(resolve => {
+        const force = setTimeout(() => current.kill('SIGKILL'), 5000)
+        current.once('exit', () => {
+          clearTimeout(force)
+          resolve()
+        })
+        if (current.connected) current.send({ fxl: 'shutdown' }, error => error && current.kill())
+        else current.kill()
+      })
     })
     spawn()
     emit = (nameEvent, data, options) => {

@@ -1,3 +1,18 @@
+## 1.7.0
+
+### Cambiado
+
+- La CLI ejecuta los hooks `onShutdown` al terminar un comando, para cerrar lo que abrieron las bibliotecas.
+- Al apagar, el proceso principal pide a los workers que cierren y espera hasta 5 s: corren sus `onShutdown` también en
+  Windows. Con Ctrl+C ya no terminan mientras la app atiende peticiones.
+
+### Corregido
+
+- Si el proceso principal muere, el de workers ya no queda huérfano.
+- `env()` funciona en bibliotecas, servicios, controladores y `main.ts`, no solo en la configuración.
+- `fxl` y `.env` usan la carpeta actual y no la variable `PWD`, que podía apuntar a otra (por ejemplo con
+  `npm run --workspace` en Linux).
+
 ## 1.6.0
 
 ### Añadido
