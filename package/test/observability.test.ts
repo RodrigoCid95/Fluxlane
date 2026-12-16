@@ -54,13 +54,14 @@ describe('id de petición y registro de accesos', () => {
       await (await fetch(`${app.url}/boom`, { headers: { 'x-request-id': 'dos' } })).text()
       await fetch(`${app.url}/slow`, { headers: { 'x-request-id': 'tres' }, signal: AbortSignal.timeout(100) }).catch(() => {})
       await wait(300)
+      await expect.poll(() => accessLines(app.output()).length).toBe(3)
+      await expect.poll(() => app.output()).toContain('[dos]')
       const [ok, boom, aborted] = accessLines(app.output())
       expect(ok).toMatchObject({ id: 'uno', method: 'GET', path: '/a', status: 200 })
       expect(typeof ok.ms).toBe('number')
       expect(boom).toMatchObject({ id: 'dos', path: '/boom', status: 500 })
       expect(aborted).toMatchObject({ id: 'tres', path: '/slow', status: null, aborted: true })
       expect(app.output()).not.toContain('secreto')
-      expect(app.output()).toContain('[dos]')
     } finally { app.stop() }
   }, 60000)
 })
@@ -93,7 +94,7 @@ describe('ruta de salud', () => {
       await wait(900)
       const down = await fetch(`${app.url}/health`)
       expect([down.status, await down.json()]).toEqual([503, { status: 'error', checks: { db: 'error', lenta: 'error' } }])
-      expect(app.output()).toContain('clave=secreta')
+      await expect.poll(() => app.output()).toContain('clave=secreta')
     } finally { app.stop() }
   }, 60000)
 

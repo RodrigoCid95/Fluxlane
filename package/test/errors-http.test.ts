@@ -39,7 +39,7 @@ describe('errores HTTP', () => {
     const res = await fetch(`${app.url}/bug`)
     expect(res.status).toBe(500)
     expect(await res.json()).toEqual({ error: { code: 'FXL_INTERNAL', message: 'Error interno' } })
-    expect(app.output()).toContain('clave secreta en el mensaje')
+    await expect.poll(() => app.output()).toContain('clave secreta en el mensaje')
   })
 
   it.each([

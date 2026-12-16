@@ -76,8 +76,7 @@ describe('petición', () => {
       expect(await (await fetch(`${app.url}/slow/50`)).json()).toEqual({ aborted: false })
       expect(app.output()).not.toContain('CANCELADA')
       await fetch(`${app.url}/slow/2000`, { signal: AbortSignal.timeout(200) }).catch(() => {})
-      await wait(200)
-      expect(app.output()).toContain('CANCELADA')
+      await expect.poll(() => app.output()).toContain('CANCELADA')
     } finally { app.stop() }
   }, 60000)
 
