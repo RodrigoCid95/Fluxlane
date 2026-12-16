@@ -15,6 +15,15 @@ declare global {
   type CallbackEmitter<T = undefined> = (args: T) => void | Promise<void>
   type LibrariesModule = typeof import("libraries")
   function Library(nameLibrary: keyof LibrariesModule): (target: Object, propertyKey: string) => void
+  /**
+   * Lo que entrega `@Library`: la instancia si se exporta una clase, lo que devuelve si se exporta una función (ya
+   * resuelto, si es una promesa) y el valor tal cual en los demás casos.
+   */
+  type Libraries<T extends keyof LibrariesModule> = Awaited<
+    LibrariesModule[T] extends new (...args: any[]) => infer Instance ? Instance
+      : LibrariesModule[T] extends (...args: any[]) => infer Result ? Result
+        : LibrariesModule[T]
+  >
   function Service(nameService: keyof ServicesModule): (target: Object, propertyKey: string) => void
   function Model(nameService: keyof ServicesModule): (target: Object, propertyKey: string) => void
   type ServicesModule = typeof import('services')

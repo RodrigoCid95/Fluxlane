@@ -1,4 +1,5 @@
 import { assertRoutes } from '../injects/meta.js'
+import { createMiddlewareResolver, isMiddlewareClass } from '../injects/class-middlewares.js'
 import express from 'express'
 import * as httpControllers from 'http'
 import getConfig from './configs'
@@ -6,11 +7,8 @@ import getLib from './libs'
 import getService from './services'
 
 declare const getConfigs: any
-declare const clearConfigs: any
 declare const getLibraries: any
-declare const clearLibraries: any
 declare const getServices: any
-declare const clearServices: any
 
 interface Middlewares {
   before?: any[]
@@ -28,6 +26,7 @@ interface Routes {
   [x: string]: Route
 }
 
+const resolveMiddlewares = createMiddlewareResolver({ getConfig, getLib, getService })
 const routers: any[] = []
 const controllersName = Object.keys(httpControllers)
 function injectGetter(target: any, propertyKey: string, getValue: () => any) {
@@ -39,6 +38,8 @@ function injectGetter(target: any, propertyKey: string, getValue: () => any) {
 
 for (const controllerName of controllersName) {
   const Controller = httpControllers[controllerName]
+  // Una clase middleware exportada junto a los controladores no es un controlador.
+  if (isMiddlewareClass(Controller) && !Controller.prototype.$routes) continue
   if (Controller.prototype) {
     assertRoutes(Controller)
     let namespace: string[] | undefined = undefined
@@ -63,13 +64,10 @@ for (const controllerName of controllersName) {
     }
     const configs = getConfigs(Controller)
     const eConfigs = Object.entries<string>(configs)
-    clearConfigs(Controller)
     const libraries = getLibraries(Controller)
     const eLibraries = Object.entries<string>(libraries)
-    clearLibraries(Controller)
     const services = getServices(Controller)
     const eServices = Object.entries<string>(services)
-    clearServices(Controller)
     const controller = new Controller()
     if (eConfigs.length > 0) {
       for (const [propertyKey, name] of eConfigs) {
@@ -92,28 +90,8 @@ for (const controllerName of controllersName) {
         callback = callback.bind(controller)
         const bMiddlewares = [...beforeMiddlewares, ...middlewares.before]
         const aMiddlewares = [...afterMiddlewares, ...middlewares.after]
-        const before: any[] = []
-        const after: any[] = []
-        for (const bm of bMiddlewares) {
-          if (typeof bm === 'string') {
-            if (!controller[bm]) {
-              throw new Error(`El middleware ${bm} no está declarado dentro de ${Controller.name}`)
-            }
-            before.push(controller[bm].bind(controller))
-          } else {
-            before.push(bm.bind(controller))
-          }
-        }
-        for (const am of aMiddlewares) {
-          if (typeof am === 'string') {
-            if (!controller[am]) {
-              throw new Error(`El middleware ${am} no está declarado dentro de ${Controller.name}`)
-            }
-            after.push(controller[am].bind(controller))
-          } else {
-            after.push(am.bind(controller))
-          }
-        }
+        const before = resolveMiddlewares(bMiddlewares, controller, Controller)
+        const after = resolveMiddlewares(aMiddlewares, controller, Controller)
         const mids = [...before, callback, ...after]
         router[method](path, ...mids)
       }
