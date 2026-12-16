@@ -1,3 +1,10 @@
+## 1.8.1
+
+### Corregido
+
+- El proceso de workers ya no lee la entrada estándar. En hostings que entregan ahí el socket del servidor web (LiteSpeed,
+  FastCGI) caía con `Error: read EINVAL` una y otra vez.
+
 ## 1.8.0
 
 ### Añadido
