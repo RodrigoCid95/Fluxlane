@@ -98,7 +98,7 @@ module.exports = async (config, log) => {
     }, null, '\t'))
   }
   const VSCodeConfigPath = path.join(CWD, '.vscode', 'settings.json')
-  if (!fs.existsSync(VSCodeConfigPath)) {
+  if (!fs.existsSync(VSCodeConfigPath) && process.stdin.isTTY) {
     const { yesNo } = await prompt([
       {
         type: 'list',

@@ -94,3 +94,55 @@ describe('Sockets sin HTTP, con arranque manual', () => {
     expect(reply, app.output()).toBeDefined()
   }, 30000)
 })
+
+describe('Sockets con un connect lento', () => {
+  let app: Awaited<ReturnType<typeof start>>
+
+  beforeAll(async () => {
+    const dir = fixture('auto', ['http', 'sockets'], {
+      'controllers/http/index.ts': 'export class C {}',
+      'controllers/sockets/index.ts': `
+        export class S {
+          @On('connect') async connect({ socket }: any) {
+            await new Promise(r => setTimeout(r, 300))
+            if (socket.handshake.query.token !== 'ok') return false
+            socket.data.user = 'ana'
+          }
+          @On('disconnect') disconnect() { console.log('SALIO') }
+          @On('who') who({ socket }: any) { console.log('EVENTO'); return socket.data.user }
+        }
+      `
+    })
+    build(dir)
+    app = await start(dir)
+  }, 60000)
+
+  afterAll(() => app?.stop())
+
+  it('los eventos enviados mientras tanto esperan y se atienden', async () => {
+    const client = connect(app.url, 'ok')
+    expect(await client.waitFor('40')).toBeDefined()
+    client.ws.send('420["who"]')
+    expect(await client.waitFor('430')).toBe('430[{"data":"ana"}]')
+    client.ws.close()
+  })
+
+  it('si connect rechaza, no se atienden', async () => {
+    const before = app.output().split('EVENTO').length
+    const client = connect(app.url, 'no')
+    await client.waitFor('40')
+    client.ws.send('420["who"]')
+    expect(await client.waitFor('41')).toBe('41')
+    expect(app.output().split('EVENTO').length).toBe(before)
+    client.ws.close()
+  })
+
+  it('si el cliente se va durante connect, disconnect se ejecuta igual', async () => {
+    const before = app.output().split('SALIO').length
+    const client = connect(app.url, 'ok')
+    expect(await client.waitFor('40')).toBeDefined()
+    client.ws.close()
+    await new Promise(r => setTimeout(r, 600))
+    expect(app.output().split('SALIO').length).toBe(before + 1)
+  })
+})

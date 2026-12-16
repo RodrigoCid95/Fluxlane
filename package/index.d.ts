@@ -37,6 +37,8 @@ declare global {
     details?: any
   }
   function onShutdown(hook: (signal?: string) => void | Promise<void>): void
+  /** Comprobación de la ruta de salud: falla si lanza, devuelve `false` o no termina a tiempo. */
+  function healthCheck(name: string, check: () => unknown): void
   function env(name: string): string | undefined
   function env(name: string, fallback: string): string
 

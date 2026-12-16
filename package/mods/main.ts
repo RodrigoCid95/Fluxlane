@@ -12,6 +12,7 @@ OMIT_AUTO && IS_SOCKETS && (module.exports.initSocketsServer = initSocketsServer
 OMIT_AUTO && IS_WORKERS && (module.exports.initWorkerServer = initWorkerServer)
 
 !OMIT_AUTO && ((async () => {
+  require('./modules/configs')
   await emitBoot()
   await require('./modules/libs').ready
   IS_WORKERS && (initWorkerServer(true))

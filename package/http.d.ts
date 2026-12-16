@@ -21,6 +21,10 @@ declare global {
       Locals extends Record<string, any> = Record<string, any>
     > extends express.Request<P, ResBody, ReqBody, ReqQuery, Locals> {
       session: express.Request['session'] & Partial<S>
+      /** El de la cabecera `X-Request-Id` o uno nuevo; la respuesta lo devuelve. */
+      id: string
+      /** Se activa si la conexión se cierra antes de responder. */
+      signal: AbortSignal
     }
     type ResponseError = {
       code?: string
@@ -99,6 +103,23 @@ declare global {
       hidePoweredBy?: boolean
     }
     type Config = {
+      /**
+       * Plazos del servidor HTTP en milisegundos (`server.requestTimeout`, `headersTimeout`, `keepAliveTimeout`).
+       * `request` es el plazo para recibir la petición completa, no para responderla.
+       */
+      timeouts?: { request?: number; headers?: number; keepAlive?: number }
+      /**
+       * Al apagar, cuánto se esperan las peticiones en curso antes de cortarlas.
+       * @default 10000
+       */
+      shutdownTimeout?: number
+      /** Escribe una línea JSON por petición: id, método, ruta sin consulta, código y duración. */
+      accessLog?: boolean
+      /**
+       * Ruta de salud (`/health`): responde 200 si pasan las comprobaciones de `healthCheck` y 503 si no.
+       * `timeout` es el plazo de cada una (5000 ms).
+       */
+      health?: boolean | { path?: string; timeout?: number }
       createServer?: (app: express.Express) => Server
       middlewares?: express.RequestHandler[]
       /**

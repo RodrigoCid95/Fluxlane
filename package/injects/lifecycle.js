@@ -12,6 +12,8 @@ function getRegistry() {
   const runShutdown = async (signal) => {
     if (state.shuttingDown) return
     state.shuttingDown = true
+    // Un hook que no termina no puede impedir el apagado.
+    setTimeout(() => process.exit(1), g.__fxlShutdownDeadline ?? 15000).unref()
     await run('shutdown', signal)
     process.exit(0)
   }
@@ -23,7 +25,10 @@ function getRegistry() {
 function onBoot(hook)     { getRegistry().hooks.boot.push(hook) }
 function onReady(hook)    { getRegistry().hooks.ready.push(hook) }
 function onShutdown(hook) { getRegistry().hooks.shutdown.push(hook) }
+/** Comprobación de la ruta de salud: falla si lanza, devuelve `false` o no termina a tiempo. */
+function healthCheck(name, check) { (globalThis.__fxlHealthChecks ??= new Map()).set(name, check) }
 function emitBoot(arg)    { return getRegistry().run('boot', arg) }
 function emitReady(arg)   { return getRegistry().run('ready', arg) }
+function emitShutdown(arg) { return getRegistry().run('shutdown', arg) }
 
-export { onBoot, onReady, onShutdown, emitBoot, emitReady }
+export { onBoot, onReady, onShutdown, healthCheck, emitBoot, emitReady, emitShutdown }

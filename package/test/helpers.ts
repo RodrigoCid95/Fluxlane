@@ -58,11 +58,16 @@ const freePort = () => new Promise<number>(resolve => {
   })
 })
 
-/** Arranca la app compilada y espera a que escuche o termine. */
+/**
+ * Arranca la app compilada y espera a que escuche o termine. La salida llega por tuberías aparte de las respuestas
+ * HTTP: con la app viva, lo que se espera leer en ella se
+ * comprueba con `expect.poll`.
+ */
 export async function start(dir: string) {
   const port = await freePort()
   const child = spawn(process.execPath, ['dist/main.js'], { cwd: dir, env: childEnv({ PORT: String(port) }) })
   let output = ''
+  const exited = new Promise<number | null>(resolve => child.on('close', code => resolve(code)))
   const listening = await new Promise<boolean>(resolve => {
     const onData = (chunk: Buffer) => {
       output += chunk.toString()
@@ -70,10 +75,12 @@ export async function start(dir: string) {
     }
     child.stdout.on('data', onData)
     child.stderr.on('data', onData)
-    child.on('exit', () => resolve(false))
+    // `close` y no `exit`: llega cuando ya se leyó toda la salida.
+    child.on('close', () => resolve(false))
   })
   return {
     listening,
+    exited,
     url: `http://localhost:${port}`,
     output: () => output,
     stop: () => { child.kill() }

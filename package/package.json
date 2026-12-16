@@ -1,6 +1,6 @@
 {
 	"name": "fluxlane",
-	"version": "1.5.0",
+	"version": "1.6.0",
 	"main": "lib/index.js",
 	"types": "index.d.ts",
 	"exports": {
@@ -78,6 +78,7 @@
 		"socket.io": "^4.8.1"
 	},
 	"devDependencies": {
+		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"
 	}
 }

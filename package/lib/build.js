@@ -2,9 +2,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { buildSync } = require('esbuild')
 const generate = require('./generate')
+const typecheckProject = require('./typecheck')
 
-module.exports = ({ mods, boot, resources = [], loader, outDir, omitAuto, singleProcess }, log) => {
+module.exports = ({ mods, boot, resources = [], loader, outDir, omitAuto, singleProcess, typecheck }, log) => {
   const { PWD = process.cwd() } = process.env
+  if (typecheck) typecheckProject(PWD, log)
   const { modules, plugins } = generate({ mods, boot, isRelease: true, outDir, omitAuto, singleProcess })
   for (const { name, input, inject, outfile, external, alias, define } of modules) {
     log(`Compilando: ${name}`)
