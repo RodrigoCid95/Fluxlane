@@ -15,10 +15,13 @@
   }
   const loadConfig = require('./config')
   const config = await loadConfig(command === 'start')
-  if (command && ['start', 'build'].includes(command)) {
+  if (command && ['start', 'build', 'package'].includes(command)) {
     if (command === 'build') {
       const build = require('./build')
       build(config, log)
+    } else if (command === 'package') {
+      const pack = require('./package')
+      pack(config, log)
     } else {
       const watch = require('./watch')
       watch(config, log, args)
