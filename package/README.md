@@ -13,6 +13,8 @@ Node 22, TypeScript con `"experimentalDecorators": true` y `express` 5. La app s
 ```
 
 `mods`: `http`, `sockets`, `workers` y `cli`. `fxl build` compila en `dist/` y `fxl start` recompila al guardar.
+`fxl package` compila en limpio y deja la distribución en `<nombre>-<versión>.zip`: se descomprime en el servidor, se
+ejecuta `npm install --omit=dev` y `npm start`.
 
 ## Configuración HTTP
 

@@ -1,6 +1,6 @@
 {
 	"name": "fluxlane",
-	"version": "1.7.1",
+	"version": "1.8.0",
 	"main": "lib/index.js",
 	"types": "index.d.ts",
 	"exports": {

@@ -1,3 +1,11 @@
+## 1.8.0
+
+### Añadido
+
+- `fxl package` compila en una carpeta limpia y deja la distribución en `<nombre>-<versión>.zip`, sin tocar `dist/`.
+  Si tu app tenía un grupo de comandos de CLI llamado `package`, ahora tiene que ejecutarse con
+  `node dist/cli.js package`.
+
 ## 1.7.1
 
 ### Cambiado
