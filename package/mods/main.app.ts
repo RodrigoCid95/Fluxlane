@@ -9,7 +9,7 @@ declare const emitShutdown: () => Promise<void>
 async function create() {
   require('./modules/configs')
   await emitBoot()
-  await require('./modules/libs').ready
+  await require('./modules/adapters').ready
   IS_WORKERS && initWorkerServer(true)
   const app = buildApp()
   await emitReady()

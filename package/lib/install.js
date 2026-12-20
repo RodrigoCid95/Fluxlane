@@ -19,11 +19,17 @@ module.exports = async (config, log) => {
     fs.mkdirSync(configModuleDir, { recursive: true, force: true })
     fs.writeFileSync(configModulePath, '')
   }
-  const libsModulePath = path.join(CWD, 'libraries', 'index.ts')
-  if (!fs.existsSync(libsModulePath)) {
-    const libsModuleDir = path.dirname(libsModulePath)
-    fs.mkdirSync(libsModuleDir, { recursive: true, force: true })
-    fs.writeFileSync(libsModulePath, '')
+  const helpersModulePath = path.join(CWD, 'helpers', 'index.ts')
+  if (!fs.existsSync(helpersModulePath)) {
+    const helpersModuleDir = path.dirname(helpersModulePath)
+    fs.mkdirSync(helpersModuleDir, { recursive: true, force: true })
+    fs.writeFileSync(helpersModulePath, '')
+  }
+  const adaptersModulePath = path.join(CWD, 'adapters', 'index.ts')
+  if (!fs.existsSync(adaptersModulePath)) {
+    const adaptersModuleDir = path.dirname(adaptersModulePath)
+    fs.mkdirSync(adaptersModuleDir, { recursive: true, force: true })
+    fs.writeFileSync(adaptersModulePath, '')
   }
   const servicesModulePath = path.join(CWD, 'services', 'index.ts')
   if (!fs.existsSync(servicesModulePath)) {
@@ -75,8 +81,11 @@ module.exports = async (config, log) => {
           "config": [
             "./config"
           ],
-          "libraries": [
-            "./libraries"
+          "helpers": [
+            "./helpers"
+          ],
+          "adapters": [
+            "./adapters"
           ],
           "services": [
             "./services"

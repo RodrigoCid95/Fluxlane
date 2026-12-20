@@ -3,7 +3,7 @@ import { verifySession } from "./middlewares"
 @Namespace('chat')
 @Middlewares({ before: [verifySession] })
 export class IndexController {
-  @Model('MiServicio') model: Models<'MiServicio'>
+  @Service('MiServicio') model: Services<'MiServicio'>
 
   constructor(private namespace: IO) { }
 

@@ -12,10 +12,10 @@ describe('comandos CLI compilados', () => {
         name: 'fixture', version: '1.0.0', dependencies: {},
         fxl: { mods: ['cli'], boot: 'auto', omitAuto: false }
       }),
-      'libraries/index.ts': `export async function db() { await new Promise(r => setTimeout(r, 300)); return 'lista' }`,
+      'adapters/index.ts': `export async function db() { await new Promise(r => setTimeout(r, 300)); return 'lista' }`,
       'controllers/cli/index.ts': `
         @CommandGroup('db') export class C {
-          @Library('db') private db: any
+          @Adapter('db') private db: any
           @Command('status') status() { console.log('base ' + this.db) }
         }
       `

@@ -24,37 +24,66 @@ function Config(value) {
   }
 }
 
-function getLibraries(ctor) {
-  if (!Object.hasOwn(ctor, '$libraries')) {
+function getAdapters(ctor) {
+  if (!Object.hasOwn(ctor, '$adapters')) {
     const parent = Object.getPrototypeOf(ctor)
-    const inherited = parent?.$libraries || {}
-    ctor.$libraries = { ...inherited }
+    const inherited = parent?.$adapters || {}
+    ctor.$adapters = { ...inherited }
   }
-  return ctor.$libraries
+  return ctor.$adapters
 }
 
-function clearLibraries(ctor) {
+function clearAdapters(ctor) {
   while (ctor && ctor !== Function.prototype) {
-    if (Object.hasOwn(ctor, '$libraries')) {
-      delete ctor.$libraries
+    if (Object.hasOwn(ctor, '$adapters')) {
+      delete ctor.$adapters
     }
     ctor = Object.getPrototypeOf(ctor)
   }
 }
 
-function Library(value) {
+function Adapter(value) {
   return function(target, key) {
     const ctor = target.constructor
-    const libraries = getLibraries(ctor)
-    libraries[key] = value
+    const adapters = getAdapters(ctor)
+    adapters[key] = value
+  }
+}
+
+function getHelpers(ctor) {
+  if (!Object.hasOwn(ctor, '$helpers')) {
+    const parent = Object.getPrototypeOf(ctor)
+    const inherited = parent?.$helpers || {}
+    ctor.$helpers = { ...inherited }
+  }
+  return ctor.$helpers
+}
+
+function clearHelpers(ctor) {
+  while (ctor && ctor !== Function.prototype) {
+    if (Object.hasOwn(ctor, '$helpers')) {
+      delete ctor.$helpers
+    }
+    ctor = Object.getPrototypeOf(ctor)
+  }
+}
+
+function Helper(value) {
+  return function(target, key) {
+    const ctor = target.constructor
+    const helpers = getHelpers(ctor)
+    helpers[key] = value
   }
 }
 
 export {
   Config,
-  Library,
+  Adapter,
+  Helper,
   getConfigs,
   clearConfigs,
-  getLibraries,
-  clearLibraries
+  getAdapters,
+  clearAdapters,
+  getHelpers,
+  clearHelpers
 }

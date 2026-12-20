@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { build, createFixture } from './helpers'
 
-const libraries = `
+const adapters = `
   export class Mailer { send(to: string) { return to } }
   export const counter = () => ({ count: 1 })
   export async function db() { return { query: (sql: string) => sql } }
@@ -14,11 +14,11 @@ const checks = (extra = '') => `
   /// <reference path="../../../index.d.ts" />
   type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
   const check = <T extends true>() => {}
-  check<Equal<Libraries<'Mailer'>, import('libraries').Mailer>>()
-  check<Equal<Libraries<'counter'>, { count: number }>>()
-  check<Equal<Libraries<'db'>, { query: (sql: string) => string }>>()
-  check<Equal<Libraries<'Later'>, number>>()
-  check<Equal<Libraries<'settings'>, { port: number }>>()
+  check<Equal<Adapters<'Mailer'>, import('adapters').Mailer>>()
+  check<Equal<Adapters<'counter'>, { count: number }>>()
+  check<Equal<Adapters<'db'>, { query: (sql: string) => string }>>()
+  check<Equal<Adapters<'Later'>, number>>()
+  check<Equal<Adapters<'settings'>, { port: number }>>()
   ${extra}
 `
 
@@ -31,12 +31,13 @@ const fixture = (types: string) => createFixture({
     compilerOptions: {
       experimentalDecorators: true, strict: true, noEmit: true, skipLibCheck: true,
       target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler',
-      paths: { config: ['./config'], libraries: ['./libraries'], services: ['./services'] }
+      paths: { config: ['./config'], helpers: ['./helpers'], adapters: ['./adapters'], services: ['./services'] }
     },
     include: ['types.ts']
   }),
   'config/index.ts': 'export {}',
-  'libraries/index.ts': libraries,
+  'helpers/index.ts': 'export {}',
+  'adapters/index.ts': adapters,
   'services/index.ts': 'export {}',
   'controllers/http/index.ts': 'export class C {}',
   'types.ts': types
@@ -47,12 +48,12 @@ function buildError(dir: string) {
   return ''
 }
 
-describe('Libraries<>', () => {
-  it('da el tipo de lo que inyecta @Library', () => {
+describe('Adapters<>', () => {
+  it('da el tipo de lo que inyecta @Adapter', () => {
     expect(buildError(fixture(checks()))).toBe('')
   }, 60000)
 
   it('no acepta nombres que no existen', () => {
-    expect(buildError(fixture(checks(`const x: Libraries<'nada'> = 1`)))).toContain('nada')
+    expect(buildError(fixture(checks(`const x: Adapters<'nada'> = 1`)))).toContain('nada')
   }, 60000)
 })

@@ -13,7 +13,7 @@ interface SessionRow {
 }
 
 export class SessionService {
-  @Library('Database') private database!: Database
+  @Adapter('Database') private database!: Database
 
   list(includeExpired = false): Promise<SessionInfo[]> {
     return new Promise((resolve, reject) => {

@@ -34,7 +34,7 @@ async function runCli(argv) {
   if (!cmd) { logger.error(`El comando "${`${group} ${command || ''}`.trim()}" no existe.`); process.exit(1) }
   try {
     require('./modules/configs')
-    await require('./modules/libs').ready
+    await require('./modules/adapters').ready
     let args = parseArgv(rest, cmd.schema)
     if (cmd.schema) args = validateArgs(args, cmd.schema)
     await cmd.handler(args)

@@ -3,11 +3,13 @@ import { createMiddlewareResolver, isMiddlewareClass } from '../injects/class-mi
 import type { Server } from 'socket.io'
 import * as socketsControllers from 'sockets'
 import getConfig from './configs'
-import getLib from './libs'
+import getAdapter from './adapters'
+import getHelper from './helpers'
 import getService from './services'
 
 declare const getConfigs: any
-declare const getLibraries: any
+declare const getAdapters: any
+declare const getHelpers: any
 declare const getServices: any
 
 class Pipeline {
@@ -36,7 +38,7 @@ function injectGetter(target: any, propertyKey: string, getValue: () => any) {
   })
 }
 
-const resolveMiddlewares = createMiddlewareResolver({ getConfig, getLib, getService })
+const resolveMiddlewares = createMiddlewareResolver({ getConfig, getAdapter, getHelper, getService })
 
 const loadNamespaces = (io: Server) => {
   const indices: string[] = Object.keys(socketsControllers)
@@ -74,8 +76,10 @@ const loadNamespaces = (io: Server) => {
       }
       const configs = getConfigs(Controller)
       const eConfigs = Object.entries<string>(configs)
-      const libraries = getLibraries(Controller)
-      const eLibraries = Object.entries<string>(libraries)
+      const adapters = getAdapters(Controller)
+      const eAdapters = Object.entries<string>(adapters)
+      const helpers = getHelpers(Controller)
+      const eHelpers = Object.entries<string>(helpers)
       const services = getServices(Controller)
       const eServices = Object.entries<string>(services)
       const controller = new Controller(namespace.value, io)
@@ -84,9 +88,14 @@ const loadNamespaces = (io: Server) => {
           injectGetter(controller, propertyKey, () => getConfig(name))
         }
       }
-      if (eLibraries.length > 0) {
-        for (const [propertyKey, name] of eLibraries) {
-          injectGetter(controller, propertyKey, () => getLib(name))
+      if (eAdapters.length > 0) {
+        for (const [propertyKey, name] of eAdapters) {
+          injectGetter(controller, propertyKey, () => getAdapter(name))
+        }
+      }
+      if (eHelpers.length > 0) {
+        for (const [propertyKey, name] of eHelpers) {
+          injectGetter(controller, propertyKey, () => getHelper(name))
         }
       }
       if (eServices.length > 0) {

@@ -4,7 +4,7 @@ import { build, createFixture, start, type Files } from './helpers'
 const slow = `export async function db() { await new Promise(r => setTimeout(r, 700)); return { ok: true } }`
 const http = `
   export class C {
-    @Library('db') private db: any
+    @Adapter('db') private db: any
     @Get('/db') a(req: any, res: any) { res.json({ db: this.db ?? null }) }
     @Get('/worker') async b(req: any, res: any) { res.json(await emitToWorker('W:db')) }
   }
@@ -18,7 +18,7 @@ async function run(files: Files, mods = ['http']) {
 
 describe('bibliotecas asíncronas', () => {
   it('el servidor no escucha hasta que estén listas', async () => {
-    const app = await run({ 'libraries/index.ts': slow, 'controllers/http/index.ts': http })
+    const app = await run({ 'adapters/index.ts': slow, 'controllers/http/index.ts': http })
     try {
       expect(app.listening, app.output()).toBe(true)
       expect(await (await fetch(`${app.url}/db`)).json()).toEqual({ db: { ok: true } })
@@ -31,11 +31,11 @@ describe('bibliotecas asíncronas', () => {
         name: 'fixture', version: '1.0.0', dependencies: { express: '*' },
         fxl: { mods: ['http', 'workers'], boot: 'auto', omitAuto: false, singleProcess }
       }),
-      'libraries/index.ts': slow,
+      'adapters/index.ts': slow,
       'controllers/http/index.ts': http,
       'controllers/workers/index.ts': `
         export class W {
-          @Library('db') private db: any
+          @Adapter('db') private db: any
           @On('db') a() { return { db: this.db ?? null } }
         }
       `
@@ -52,7 +52,7 @@ describe('bibliotecas asíncronas', () => {
         fxl: { mods: ['http'], boot: 'manual', omitAuto: false }
       }),
       'main.ts': 'initHttpServer()',
-      'libraries/index.ts': slow,
+      'adapters/index.ts': slow,
       'controllers/http/index.ts': http
     })
     try {
@@ -62,7 +62,7 @@ describe('bibliotecas asíncronas', () => {
 
   it('si una falla, la app no arranca', async () => {
     const app = await run({
-      'libraries/index.ts': `export async function db() { throw new Error('sin base') }`,
+      'adapters/index.ts': `export async function db() { throw new Error('sin base') }`,
       'controllers/http/index.ts': http
     })
     app.stop()

@@ -3,7 +3,7 @@ import { midd1, midd2, midd3, midd4 } from "./middlewares"
 @Namespace('api', 'users')
 @Middlewares({ before: [midd1], after: [midd4] })
 export class IndexController {
-  @Model('MiServicio') private model: Models<'MiServicio'>
+  @Service('MiServicio') private model: Services<'MiServicio'>
 
   @Before([midd2])
   @After([midd3])

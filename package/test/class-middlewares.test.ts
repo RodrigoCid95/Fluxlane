@@ -3,11 +3,11 @@ import { build, createFixture, start } from './helpers'
 
 const files = {
   'config/index.ts': `export const APP = { token: 'secreto' }`,
-  'libraries/index.ts': `export const db = () => ({ user: 'ana' })`,
+  'adapters/index.ts': `export const db = () => ({ user: 'ana' })`,
   'services/index.ts': `export class Sessions { valid(token: string, expected: string) { return token === expected } }`,
   'controllers/http/middlewares.ts': `
     class Base {
-      @Library('db') protected db: any
+      @Adapter('db') protected db: any
     }
     let created = 0
     export class Auth extends Base {
@@ -24,7 +24,7 @@ const files = {
       use(req: any, res: any, next: any) { next(new Error('boom')) }
     }
     export class Recover {
-      @Library('db') private db: any
+      @Adapter('db') private db: any
       use(error: any, req: any, res: any, next: any) { res.status(418).json({ message: error.message, user: this.db.user }) }
     }
     export class Shared extends Base {}
@@ -59,7 +59,7 @@ describe('clases middleware en HTTP', () => {
 
   afterAll(() => app?.stop())
 
-  it('inyecta @Config, @Library (también heredada) y @Service, con una sola instancia', async () => {
+  it('inyecta @Config, @Adapter (también heredada) y @Service, con una sola instancia', async () => {
     expect((await fetch(`${app.url}/a`)).status).toBe(401)
     for (const path of ['a', 'b']) {
       const res = await fetch(`${app.url}/${path}`, { headers: { authorization: 'secreto' } })
@@ -88,7 +88,7 @@ describe('clases middleware en workers y sockets', () => {
 
   beforeAll(async () => {
     const dir = createFixture({
-      'libraries/index.ts': `export const db = () => ({ user: 'ana' })`,
+      'adapters/index.ts': `export const db = () => ({ user: 'ana' })`,
       'controllers/http/index.ts': `
         export class C {
           @Get('/w') async a(req: any, res: any) { res.json(await emitToWorker('W:run', {})) }
@@ -96,7 +96,7 @@ describe('clases middleware en workers y sockets', () => {
       `,
       'controllers/workers/index.ts': `
         class Add {
-          @Library('db') private db: any
+          @Adapter('db') private db: any
           use({ data }: any) { data.user = this.db.user }
         }
         @Middlewares({ before: [Add] })
@@ -106,7 +106,7 @@ describe('clases middleware en workers y sockets', () => {
       `,
       'controllers/sockets/index.ts': `
         class Deny {
-          @Library('db') private db: any
+          @Adapter('db') private db: any
           use() { return this.db.user }
         }
         export class S {

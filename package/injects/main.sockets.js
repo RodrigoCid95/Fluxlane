@@ -29,7 +29,7 @@ function initSocketsServer({ http, onError = console.error } = {}) {
     io = new SocketIO.Server(http, fxlSocketsConfig)
   } else {
     io = new SocketIO.Server(fxlSocketsConfig)
-    require('./modules/libs').ready.then(() => io.listen(port))
+    require('./modules/adapters').ready.then(() => io.listen(port))
   }
   if (events.onBeforeConfig) {
     events.onBeforeConfig(io)

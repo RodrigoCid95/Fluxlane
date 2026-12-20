@@ -3,14 +3,16 @@ import { createMiddlewareResolver } from '../injects/class-middlewares.js'
 import EventEmitter from 'node:events'
 import * as workersControllers from 'workers'
 import getConfig from './configs'
-import getLib, { ready } from './libs'
+import getAdapter, { ready } from './adapters'
+import getHelper from './helpers'
 import getService from './services'
 
 declare const SINGLE_PROCESS: boolean
 declare const runShutdown: (signal?: string) => Promise<void>
 declare const serializeError: (error: any) => WorkerError
 declare const getConfigs: any
-declare const getLibraries: any
+declare const getAdapters: any
+declare const getHelpers: any
 declare const getServices: any
 
 const workersEmitter = new EventEmitter()
@@ -61,7 +63,7 @@ function injectGetter(target: any, propertyKey: string, getValue: () => any) {
   })
 }
 
-const resolveMiddlewares = createMiddlewareResolver({ getConfig, getLib, getService })
+const resolveMiddlewares = createMiddlewareResolver({ getConfig, getAdapter, getHelper, getService })
 const values = Object.values<any>(workersControllers)
 for (const Controller of values) {
   if (Controller.prototype) assertRoutes(Controller)
@@ -88,8 +90,10 @@ for (const Controller of values) {
     }
     const configs = getConfigs(Controller)
     const eConfigs = Object.entries<string>(configs)
-    const libraries = getLibraries(Controller)
-    const eLibraries = Object.entries<string>(libraries)
+    const adapters = getAdapters(Controller)
+    const eAdapters = Object.entries<string>(adapters)
+    const helpers = getHelpers(Controller)
+    const eHelpers = Object.entries<string>(helpers)
     const services = getServices(Controller)
     const eServices = Object.entries<string>(services)
     const controller = new Controller()
@@ -98,9 +102,14 @@ for (const Controller of values) {
         injectGetter(controller, propertyKey, () => getConfig(name))
       }
     }
-    if (eLibraries.length > 0) {
-      for (const [propertyKey, name] of eLibraries) {
-        injectGetter(controller, propertyKey, () => getLib(name))
+    if (eAdapters.length > 0) {
+      for (const [propertyKey, name] of eAdapters) {
+        injectGetter(controller, propertyKey, () => getAdapter(name))
+      }
+    }
+    if (eHelpers.length > 0) {
+      for (const [propertyKey, name] of eHelpers) {
+        injectGetter(controller, propertyKey, () => getHelper(name))
       }
     }
     if (eServices.length > 0) {

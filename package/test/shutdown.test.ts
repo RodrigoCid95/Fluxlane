@@ -14,7 +14,7 @@ const controller = `
     }
   }
 `
-const libraries = `
+const adapters = `
   export function hooks() {
     onShutdown(() => console.log('HOOK'))
     return true
@@ -28,7 +28,7 @@ async function run(http: string, mods = ['http'], extra: Record<string, string> 
       fxl: { mods, boot: 'auto', omitAuto: false }
     }),
     'config/index.ts': `export const HTTP: any = ${http}`,
-    'libraries/index.ts': libraries,
+    'adapters/index.ts': adapters,
     'controllers/http/index.ts': controller,
     ...extra
   }, mods)

@@ -1,4 +1,4 @@
-import * as libsModule from 'libs'
+import * as adaptersModule from 'adapters'
 
 const instances = {}
 const pending: Promise<void>[] = []
@@ -7,7 +7,7 @@ function isClass(value: any) {
   return typeof value === 'function' && /^class\s/.test(Function.prototype.toString.call(value))
 }
 
-for (const [key, lib] of Object.entries<any>(libsModule)) {
+for (const [key, lib] of Object.entries<any>(adaptersModule)) {
   let value = lib
   if (typeof lib === 'function') {
     value = isClass(lib) ? new lib() : lib()

@@ -12,18 +12,18 @@ const controller = `
   }
 `
 
-const fixture = (config: string, libraries = '', mods = ['http'], extra: Record<string, string> = {}) => createFixture({
+const fixture = (config: string, adapters = '', mods = ['http'], extra: Record<string, string> = {}) => createFixture({
   'package.json': JSON.stringify({
     name: 'fixture', version: '1.0.0', dependencies: { express: '*' }, fxl: { mods, boot: 'auto', omitAuto: false }
   }),
   'config/index.ts': config,
-  'libraries/index.ts': libraries,
+  'adapters/index.ts': adapters,
   'controllers/http/index.ts': controller,
   ...extra
 }, mods)
 
-async function run(config: string, libraries?: string) {
-  const dir = fixture(config, libraries)
+async function run(config: string, adapters?: string) {
+  const dir = fixture(config, adapters)
   build(dir)
   return start(dir)
 }
@@ -108,11 +108,11 @@ describe('ruta de salud', () => {
 
 describe('variables de entorno obligatorias', () => {
   const config = `export const REQUIRED_ENV = ['FXL_TEST_KEY', 'FXL_TEST_URL']`
-  const libraries = `export function db() { console.log('BIBLIOTECA'); return true }`
+  const adapters = `export function db() { console.log('BIBLIOTECA'); return true }`
   const cli = { 'controllers/cli/index.ts': `export class G { @Command('hola') hola() { console.log('HOLA') } }` }
 
   const dir = () => {
-    const out = fixture(config, libraries, ['http', 'cli'], cli)
+    const out = fixture(config, adapters, ['http', 'cli'], cli)
     build(out)
     return out
   }

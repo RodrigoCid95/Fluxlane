@@ -54,10 +54,11 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       alias: { 'config': path.join(PWD, 'config') },
     },
     {
-      name: 'Libraries module',
-      input: path.join(modsPath, 'libs.ts'),
+      name: 'Helpers module',
+      input: path.join(modsPath, 'helpers.ts'),
       inject: [
         path.join(injectables, 'configs.js'),
+        path.join(injectables, 'helper-guards.js'),
         path.join(injectables, 'env.js'),
         path.join(injectables, 'errors.js'),
         path.join(injectables, 'logger.js'),
@@ -66,9 +67,27 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       define: {
         IS_RELEASE: isRelease ? 'true' : 'false'
       },
-      outfile: path.join(dist, 'modules', 'libs.js'),
-      alias: { 'libs': path.join(PWD, 'libraries') },
+      outfile: path.join(dist, 'modules', 'helpers.js'),
+      alias: { 'helpers': path.join(PWD, 'helpers') },
       ext: ['./configs'],
+    },
+    {
+      name: 'Adapters module',
+      input: path.join(modsPath, 'adapters.ts'),
+      inject: [
+        path.join(injectables, 'configs.js'),
+        path.join(injectables, 'get-helper.js'),
+        path.join(injectables, 'env.js'),
+        path.join(injectables, 'errors.js'),
+        path.join(injectables, 'logger.js'),
+        path.join(injectables, 'lifecycle.js')
+      ],
+      define: {
+        IS_RELEASE: isRelease ? 'true' : 'false'
+      },
+      outfile: path.join(dist, 'modules', 'adapters.js'),
+      alias: { 'adapters': path.join(PWD, 'adapters') },
+      ext: ['./configs', './helpers'],
     },
     {
       name: 'Services module',
@@ -86,7 +105,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       },
       outfile: path.join(dist, 'modules', 'services.js'),
       alias: { 'services': path.join(PWD, 'services') },
-      ext: ['./configs', './libs'],
+      ext: ['./configs', './helpers', './adapters'],
     }
   ]
   if (mods.includes('http')) {
@@ -108,7 +127,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       },
       outfile: path.join(dist, 'modules', 'http.js'),
       alias: { 'http': path.join(PWD, 'controllers', 'http') },
-      ext: ['./configs', './libs', './services'],
+      ext: ['./configs', './helpers', './adapters', './services'],
     })
   }
   if (mods.includes('sockets')) {
@@ -131,7 +150,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       },
       outfile: path.join(dist, 'modules', 'sockets.js'),
       alias: { 'sockets': path.join(PWD, 'controllers', 'sockets') },
-      ext: ['./configs', './libs', './services'],
+      ext: ['./configs', './helpers', './adapters', './services'],
     })
   }
   if (mods.includes('workers')) {
@@ -151,7 +170,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       ],
       outfile: path.join(dist, 'modules', 'workers.js'),
       alias: { 'workers': path.join(PWD, 'controllers', 'workers') },
-      ext: ['./configs', './libs', './services'],
+      ext: ['./configs', './helpers', './adapters', './services'],
       define: {
         SINGLE_PROCESS: singleProcess ? 'true' : 'false',
         IS_RELEASE: isRelease ? 'true' : 'false'
@@ -174,7 +193,7 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       define: { IS_RELEASE: isRelease ? 'true' : 'false' },
       outfile: path.join(dist, 'modules', 'cli.js'),
       alias: { 'cli': path.join(PWD, 'controllers', 'cli') },
-      ext: ['./configs', './libs', './services']
+      ext: ['./configs', './helpers', './adapters', './services']
     })
   }
   modules.push({
@@ -242,6 +261,12 @@ module.exports = ({ mods, boot, isRelease, outDir, omitAuto, singleProcess }, wa
       outfile: path.join(dist, 'cli.js'),
       ext: ['./modules/*']
     })
+  }
+  // Un proyecto de la 1.x no tiene helpers/: se crea vacío para que el módulo compile.
+  const helpersIndex = path.join(PWD, 'helpers', 'index.ts')
+  if (!fs.existsSync(helpersIndex) && !fs.existsSync(path.join(PWD, 'helpers.ts'))) {
+    fs.mkdirSync(path.dirname(helpersIndex), { recursive: true })
+    fs.writeFileSync(helpersIndex, '', 'utf-8')
   }
   for (const { input } of modules) {
     if (!fs.existsSync(input)) {

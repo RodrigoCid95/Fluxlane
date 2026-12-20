@@ -1,4 +1,4 @@
-import { getConfigs, getLibraries, getServices } from './controllers.js'
+import { getConfigs, getAdapters, getHelpers, getServices } from './controllers.js'
 
 // Una clase middleware es la que tiene `use`. Una función normal no tiene ese método en su prototipo.
 function isMiddlewareClass(value) {
@@ -11,16 +11,16 @@ function isClass(value) {
 
 /**
  * Convierte la lista de `before` o `after` de una ruta en funciones: nombres de métodos del controlador, funciones o
- * clases middleware. De cada clase se crea una sola instancia, con sus `@Config`, `@Library` y `@Service`.
+ * clases middleware. De cada clase se crea una sola instancia, con sus `@Config`, `@Adapter`, `@Helper` y `@Service`.
  */
-function createMiddlewareResolver({ getConfig, getLib, getService }) {
+function createMiddlewareResolver({ getConfig, getAdapter, getHelper, getService }) {
   const instances = new Map()
 
   function instantiate(Middleware) {
     let instance = instances.get(Middleware)
     if (!instance) {
       instance = new Middleware()
-      const sources = [[getConfigs, getConfig], [getLibraries, getLib], [getServices, getService]]
+      const sources = [[getConfigs, getConfig], [getAdapters, getAdapter], [getHelpers, getHelper], [getServices, getService]]
       for (const [getDeclared, get] of sources) {
         for (const [propertyKey, name] of Object.entries(getDeclared(Middleware))) {
           Object.defineProperty(instance, propertyKey, { get: () => get(name), configurable: true })

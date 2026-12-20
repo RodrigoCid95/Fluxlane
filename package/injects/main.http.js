@@ -255,7 +255,7 @@ function initHttpServer({ onMessage = console.log } = {}) {
   if (timeouts.headers !== undefined) server.headersTimeout = timeouts.headers
   if (timeouts.keepAlive !== undefined) server.keepAliveTimeout = timeouts.keepAlive
   // No se escucha hasta que las bibliotecas asíncronas estén listas.
-  require('./modules/libs').ready.then(() => {
+  require('./modules/adapters').ready.then(() => {
     server.listen(port, () => {
       onMessage(`Servidor corriendo en: http://localhost:${port}${externalIp ? ` y http://${externalIp}:${port}` : ''}`)
     })
