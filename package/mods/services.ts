@@ -1,11 +1,14 @@
 import * as servicesModule from 'services'
 import getConfig from './configs'
-import getLib from './libs'
+import getAdapter from './adapters'
+import getHelper from './helpers'
 
 declare const getConfigs: any
 declare const clearConfigs: any
-declare const getLibraries: any
-declare const clearLibraries: any
+declare const getAdapters: any
+declare const clearAdapters: any
+declare const getHelpers: any
+declare const clearHelpers: any
 
 const instances = {}
 
@@ -24,18 +27,26 @@ const values = Object
       const configs = getConfigs(Service)
       const eConfigs = Object.entries<string>(configs)
       clearConfigs(Service)
-      const libraries = getLibraries(Service)
-      const eLibraries = Object.entries<string>(libraries)
-      clearLibraries(Service)
+      const adapters = getAdapters(Service)
+      const eAdapters = Object.entries<string>(adapters)
+      clearAdapters(Service)
+      const helpers = getHelpers(Service)
+      const eHelpers = Object.entries<string>(helpers)
+      clearHelpers(Service)
       const service = new Service()
       if (eConfigs.length > 0) {
         for (const [propertyKey, name] of eConfigs) {
           injectGetter(service, propertyKey, () => getConfig(name))
         }
       }
-      if (eLibraries.length > 0) {
-        for (const [propertyKey, name] of eLibraries) {
-          injectGetter(service, propertyKey, () => getLib(name))
+      if (eAdapters.length > 0) {
+        for (const [propertyKey, name] of eAdapters) {
+          injectGetter(service, propertyKey, () => getAdapter(name))
+        }
+      }
+      if (eHelpers.length > 0) {
+        for (const [propertyKey, name] of eHelpers) {
+          injectGetter(service, propertyKey, () => getHelper(name))
         }
       }
       return service

@@ -9,7 +9,7 @@ const manifest = (mods: string[]) => JSON.stringify({
 })
 
 /** Cada proceso que abre el recurso anota cuándo lo cierra: la salida del hijo puede perderse al apagar. */
-const libraries = `
+const adapters = `
   import fs from 'node:fs'
   export function pool() {
     onShutdown(async () => {
@@ -29,7 +29,7 @@ describe('cierre de recursos en la CLI', () => {
   const run = (command: string) => {
     const dir = createFixture({
       'package.json': manifest(['cli']),
-      'libraries/index.ts': libraries,
+      'adapters/index.ts': adapters,
       'controllers/cli/index.ts': `
         export class G {
           @Command('ok') ok() {}
@@ -55,7 +55,7 @@ describe('cierre de recursos en los workers', () => {
   const boot = async () => {
     const dir = createFixture({
       'package.json': manifest(['http', 'workers']),
-      'libraries/index.ts': libraries,
+      'adapters/index.ts': adapters,
       'controllers/http/index.ts': `
         export class C {
           @Get('/pids') async pids(req: any, res: any) { res.json([process.pid, await emitToWorker('W:pid')]) }

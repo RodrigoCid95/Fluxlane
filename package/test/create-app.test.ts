@@ -25,14 +25,14 @@ const run = (singleProcess: boolean) => {
       name: 'fixture', version: '1.0.0', dependencies: { express: '*' },
       fxl: { mods: ['http', 'workers'], boot: 'auto', omitAuto: false, singleProcess }
     }),
-    'libraries/index.ts': `export async function db() { await new Promise(r => setTimeout(r, 300)); return 'lista' }`,
+    'adapters/index.ts': `export async function db() { await new Promise(r => setTimeout(r, 300)); return 'lista' }`,
     'controllers/http/index.ts': `
       export class C {
-        @Library('db') private db: any
+        @Adapter('db') private db: any
         @Get('/db') async a(req: any, res: any) { res.json({ http: this.db, worker: await emitToWorker('W:db') }) }
       }
     `,
-    'controllers/workers/index.ts': `export class W { @Library('db') private db: any; @On('db') a() { return this.db } }`
+    'controllers/workers/index.ts': `export class W { @Adapter('db') private db: any; @On('db') a() { return this.db } }`
   }, ['http', 'workers'])
   build(dir)
   fs.writeFileSync(path.join(dir, 'probe.js'), script)

@@ -36,36 +36,62 @@ function Config(value) {
   }
 }
 
-function getLibraries(ctor) {
-  if (!Object.hasOwn(ctor, '$libraries')) {
+function getAdapters(ctor) {
+  if (!Object.hasOwn(ctor, '$adapters')) {
     const parent = Object.getPrototypeOf(ctor)
-    const inherited = parent?.$libraries || {}
-    ctor.$libraries = { ...inherited }
+    const inherited = parent?.$adapters || {}
+    ctor.$adapters = { ...inherited }
   }
-  return ctor.$libraries
+  return ctor.$adapters
 }
 
-function clearLibraries(ctor) {
+function clearAdapters(ctor) {
   while (ctor && ctor !== Function.prototype) {
-    if (Object.hasOwn(ctor, '$libraries')) {
-      delete ctor.$libraries
+    if (Object.hasOwn(ctor, '$adapters')) {
+      delete ctor.$adapters
     }
     ctor = Object.getPrototypeOf(ctor)
   }
 }
 
-function Library(value) {
+function Adapter(value) {
   return function(target, key) {
     const ctor = target.constructor
-    const libraries = getLibraries(ctor)
-    libraries[key] = value
+    const adapters = getAdapters(ctor)
+    adapters[key] = value
+  }
+}
+
+function getHelpers(ctor) {
+  if (!Object.hasOwn(ctor, '$helpers')) {
+    const parent = Object.getPrototypeOf(ctor)
+    const inherited = parent?.$helpers || {}
+    ctor.$helpers = { ...inherited }
+  }
+  return ctor.$helpers
+}
+
+function clearHelpers(ctor) {
+  while (ctor && ctor !== Function.prototype) {
+    if (Object.hasOwn(ctor, '$helpers')) {
+      delete ctor.$helpers
+    }
+    ctor = Object.getPrototypeOf(ctor)
+  }
+}
+
+function Helper(value) {
+  return function(target, key) {
+    const ctor = target.constructor
+    const helpers = getHelpers(ctor)
+    helpers[key] = value
   }
 }
 
 function getServices(ctor) {
   if (!Object.hasOwn(ctor, '$services')) {
     const parent = Object.getPrototypeOf(ctor)
-    const inherited = parent?.$services || parent?.$models || {}
+    const inherited = parent?.$services || {}
     ctor.$services = { ...inherited }
   }
   return ctor.$services
@@ -75,9 +101,6 @@ function clearServices(ctor) {
   while (ctor && ctor !== Function.prototype) {
     if (Object.hasOwn(ctor, '$services')) {
       delete ctor.$services
-    }
-    if (Object.hasOwn(ctor, '$models')) {
-      delete ctor.$models
     }
     ctor = Object.getPrototypeOf(ctor)
   }
@@ -91,10 +114,6 @@ function Service(value) {
   }
 }
 
-const Model = Service
-const getModels = getServices
-const clearModels = clearServices
-
 function Namespace(...namespace) {
   return function (constructor) {
     constructor.$namespace = namespace
@@ -105,16 +124,16 @@ function Namespace(...namespace) {
 export {
   Middlewares,
   Config,
-  Library,
+  Adapter,
   Service,
-  Model,
+  Helper,
   Namespace,
   getConfigs,
   clearConfigs,
-  getLibraries,
-  clearLibraries,
+  getAdapters,
+  clearAdapters,
   getServices,
   clearServices,
-  getModels,
-  clearModels
+  getHelpers,
+  clearHelpers
 }

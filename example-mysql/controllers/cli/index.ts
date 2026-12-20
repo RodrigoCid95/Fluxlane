@@ -6,7 +6,7 @@ const migrations: [name: string, sql: string][] = [['001_sessions', sessions]]
 
 @CommandGroup('db')
 export class Database {
-  @Library('db') private pool: Pool
+  @Adapter('db') private pool: Pool
 
   @Command('migrate', undefined, 'Aplica las migraciones pendientes')
   async migrate() {

@@ -1,3 +1,25 @@
+## 2.0.0
+
+### Añadido
+
+- Módulo `helpers/` con el decorador `@Helper` y el tipo `Helpers<'nombre'>`. Las funciones y los valores se comparten
+  tal cual y las clases se instancian una vez. Un helper no puede usar `@Adapter`, `@Service`, `@Helper` ni
+  `@Config`: falla al arrancar con un mensaje claro.
+- `getHelper('nombre')` para los adaptadores, que no tienen decoradores.
+- `fxl install` crea `helpers/` y su ruta en `tsconfig.json`; el build la crea vacía si falta.
+
+### Cambiado (rompe la compatibilidad)
+
+- `Library` pasa a `Adapter`: `@Library` → `@Adapter`, `Libraries<>` → `Adapters<>` y la carpeta `libraries/` →
+  `adapters/`.
+- Se eliminan `@Model` y `Models<>`: usa `@Service` y `Services<>`.
+
+### Cómo migrar desde la 1.x
+
+1. Renombra `libraries/` a `adapters/`, `@Library` a `@Adapter` y `Libraries<` a `Adapters<`.
+2. Cambia `@Model`/`Models<` por `@Service`/`Services<`.
+3. En `tsconfig.json`, en `paths`, cambia `libraries` por `adapters` y añade `"helpers": ["./helpers"]`.
+
 ## 1.9.0
 
 ### Añadido

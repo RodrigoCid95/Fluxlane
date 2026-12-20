@@ -25,7 +25,8 @@ export function createFixture(files: Files, mods = ['http']) {
     'package.json': packageJson(mods),
     'tsconfig.json': '{"compilerOptions":{"experimentalDecorators":true}}',
     'config/index.ts': '',
-    'libraries/index.ts': '',
+    'helpers/index.ts': '',
+    'adapters/index.ts': '',
     'services/index.ts': '',
     ...files
   }

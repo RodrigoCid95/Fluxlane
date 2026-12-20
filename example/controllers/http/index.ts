@@ -2,8 +2,8 @@ import { verifySession, verifyNotSession } from './middlewares'
 import { v4, v5 } from 'uuid'
 
 export class IndexController {
-  @Model('MiServicio')
-  private model: Models<'MiServicio'>
+  @Service('MiServicio')
+  private model: Services<'MiServicio'>
 
   @Before([verifySession])
   @View('/')

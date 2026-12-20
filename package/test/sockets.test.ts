@@ -75,7 +75,7 @@ describe('Sockets sin HTTP, con arranque manual', () => {
   beforeAll(async () => {
     const dir = fixture('manual', ['sockets'], {
       'main.ts': `initSocketsServer(); console.log('Servidor corriendo')`,
-      'libraries/index.ts': `export async function db() { await new Promise(r => setTimeout(r, 500)); return {} }`
+      'adapters/index.ts': `export async function db() { await new Promise(r => setTimeout(r, 500)); return {} }`
     })
     build(dir)
     app = await start(dir)

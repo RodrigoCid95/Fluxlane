@@ -14,7 +14,7 @@ OMIT_AUTO && IS_WORKERS && (module.exports.initWorkerServer = initWorkerServer)
 !OMIT_AUTO && ((async () => {
   require('./modules/configs')
   await emitBoot()
-  await require('./modules/libs').ready
+  await require('./modules/adapters').ready
   IS_WORKERS && (initWorkerServer(true))
   let log = (message: string) => console.log(message)
   !IS_RELEASE && (log = (message: string) => { process.send?.(message) ?? console.log(message) })

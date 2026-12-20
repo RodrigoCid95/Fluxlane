@@ -18,8 +18,11 @@
 			"config": [
 				"./config"
 			],
-			"libraries": [
-				"./libraries"
+			"helpers": [
+				"./helpers"
+			],
+			"adapters": [
+				"./adapters"
 			],
 			"services": [
 				"./services"

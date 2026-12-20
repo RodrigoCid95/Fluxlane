@@ -32,13 +32,13 @@ export const HTTP: FXLHTTP.Config = {
 export const REQUIRED_ENV = ['SESSION_SECRET']
 ```
 
-Las comprobaciones de salud se registran desde las bibliotecas: `healthCheck('db', () => pool.query('SELECT 1'))`.
+Las comprobaciones de salud se registran desde los adaptadores: `healthCheck('db', () => pool.query('SELECT 1'))`.
 La ruta de salud es pública: responde antes que los middlewares de la app.
 
 ## Clases middleware
 
 En `before` y `after` (de `@Before`, `@After`, `@Middlewares`, `@Endpoint` y `@Listener`) se puede pasar, además de una
-función o del nombre de un método, una clase con un método `use`. Admite `@Config`, `@Library` y `@Service`:
+función o del nombre de un método, una clase con un método `use`. Admite `@Config`, `@Adapter`, `@Helper` y `@Service`:
 
 ```ts
 export class VerifySession implements FXLHTTP.MiddlewareClass {
@@ -62,19 +62,50 @@ export class IndexController {
 - En Sockets y Workers, `use` recibe los mismos argumentos que el evento (`FXLSockets.MiddlewareClass`,
   `FXLWorkers.MiddlewareClass`) y, si devuelve un valor, corta la cadena.
 
-## Bibliotecas
+## Capas
 
-Lo que se exporta en `libraries` se inyecta con `@Library` y se tipa con `Libraries<'nombre'>`:
+Cada carpeta es un módulo con una responsabilidad. Las dependencias van en un solo sentido:
+`config → helpers → adapters → services → controllers`.
+
+| Carpeta | Para qué sirve | Decorador | Tipo |
+| --- | --- | --- | --- |
+| `adapters` | Conexión con lo externo (base de datos, APIs, colas). Admiten funciones asíncronas y `onShutdown`. | `@Adapter` | `Adapters<'x'>` |
+| `helpers` | Utilidades y estado compartido sin dependencias hacia arriba. | `@Helper` | `Helpers<'x'>` |
+| `services` | Lógica de negocio. | `@Service` | `Services<'x'>` |
+
+### Adaptadores
+
+Lo que se exporta en `adapters` se inyecta con `@Adapter`: una clase se instancia, una función se ejecuta (y se espera
+si devuelve una promesa) y lo demás se entrega tal cual.
 
 ```ts
-// libraries/index.ts
+// adapters/index.ts
 export class Mailer { send(to: string) {} }
 export async function db() { return createPool(env('DATABASE_URL')) }
 
 // en un controlador, servicio o clase middleware
-@Library('Mailer') private mailer: Libraries<'Mailer'>   // Mailer
-@Library('db') private db: Libraries<'db'>               // lo que resuelve la promesa de db()
+@Adapter('Mailer') private mailer: Adapters<'Mailer'>   // Mailer
+@Adapter('db') private db: Adapters<'db'>               // lo que resuelve la promesa de db()
 ```
+
+### Helpers
+
+Lo que se exporta en `helpers` se comparte siempre como la misma referencia. Las funciones y los valores llegan tal cual
+(no se ejecutan) y las clases se instancian una vez.
+
+```ts
+// helpers/index.ts
+export const slugify = (text: string) => text.toLowerCase().replace(/\s+/g, '-')
+export class Cache { private data = new Map<string, unknown>() }
+
+// en un controlador, servicio o clase middleware
+@Helper('slugify') private slugify: Helpers<'slugify'>
+@Helper('Cache') private cache: Helpers<'Cache'>        // la instancia única
+```
+
+Un helper es la capa más baja: no puede usar `@Adapter`, `@Service`, `@Helper` ni `@Config` (falla al arrancar).
+Lee la configuración con `getConfig()` y usa otros helpers con `import`. Un adaptador obtiene un helper con
+`getHelper('nombre')`. Todo lo que toque la base de datos va en un servicio, no en un helper.
 
 ## En cada petición
 

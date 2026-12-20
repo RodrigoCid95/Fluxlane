@@ -13,23 +13,31 @@ declare global {
   function getConfig<K extends keyof ConfigModule>(name: K): ConfigModule[K]
   function Config(nameConfig: keyof ConfigModule): (target: Object, propertyKey: string) => void
   type CallbackEmitter<T = undefined> = (args: T) => void | Promise<void>
-  type LibrariesModule = typeof import("libraries")
-  function Library(nameLibrary: keyof LibrariesModule): (target: Object, propertyKey: string) => void
+  type HelpersModule = typeof import("helpers")
+  function Helper(nameHelper: keyof HelpersModule): (target: Object, propertyKey: string) => void
   /**
-   * Lo que entrega `@Library`: la instancia si se exporta una clase, lo que devuelve si se exporta una función (ya
+   * Lo que entrega `@Helper`: la instancia única si se exporta una clase y el valor tal cual en los demás casos (una
+   * función se comparte sin ejecutarla).
+   */
+  type Helpers<T extends keyof HelpersModule> = HelpersModule[T] extends new (...args: any[]) => infer Instance
+    ? Instance
+    : HelpersModule[T]
+  /** Lo mismo que `@Helper`, para los adaptadores: no tienen decoradores. */
+  function getHelper<K extends keyof HelpersModule>(name: K): Helpers<K>
+  type AdaptersModule = typeof import("adapters")
+  function Adapter(nameAdapter: keyof AdaptersModule): (target: Object, propertyKey: string) => void
+  /**
+   * Lo que entrega `@Adapter`: la instancia si se exporta una clase, lo que devuelve si se exporta una función (ya
    * resuelto, si es una promesa) y el valor tal cual en los demás casos.
    */
-  type Libraries<T extends keyof LibrariesModule> = Awaited<
-    LibrariesModule[T] extends new (...args: any[]) => infer Instance ? Instance
-      : LibrariesModule[T] extends (...args: any[]) => infer Result ? Result
-        : LibrariesModule[T]
+  type Adapters<T extends keyof AdaptersModule> = Awaited<
+    AdaptersModule[T] extends new (...args: any[]) => infer Instance ? Instance
+      : AdaptersModule[T] extends (...args: any[]) => infer Result ? Result
+        : AdaptersModule[T]
   >
   function Service(nameService: keyof ServicesModule): (target: Object, propertyKey: string) => void
-  function Model(nameService: keyof ServicesModule): (target: Object, propertyKey: string) => void
   type ServicesModule = typeof import('services')
   type Services<T extends keyof ServicesModule> = InstanceType<ServicesModule[T]>
-  type ModelsModule = ServicesModule
-  type Models<T extends keyof ServicesModule> = Services<T>
   function getFlag(name: string): string | boolean
   const logger: {
     debug: (...args: any[]) => void

@@ -9,7 +9,7 @@ declare global {
       data: T
     } 
     type Middleware = <T = any>(args: FXLWorkers.EventArgs<T>) => void
-    /** Clase middleware: admite `@Config`, `@Library` y `@Service`. */
+    /** Clase middleware: admite `@Config`, `@Adapter`, `@Helper` y `@Service`. */
     interface MiddlewareClass<D = any> {
       use(args: FXLWorkers.EventArgs<D>): unknown
     }

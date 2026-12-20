@@ -33,7 +33,7 @@ declare global {
     }
     type ErrorMiddleware<S = {}> = (error: ResponseError, req: Request<S>, res: FXLHTTP.Response, next: Next) => unknown
     type Middleware<S = {}> = (req: FXLHTTP.Request<S>, res: FXLHTTP.Response, next: Next) => unknown
-    /** Clase middleware: admite `@Config`, `@Library` y `@Service`. */
+    /** Clase middleware: admite `@Config`, `@Adapter`, `@Helper` y `@Service`. */
     interface MiddlewareClass<S = {}> {
       use(req: Request<S>, res: FXLHTTP.Response, next: Next): unknown
     }

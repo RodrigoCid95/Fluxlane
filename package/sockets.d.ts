@@ -55,7 +55,7 @@ declare global {
       }
     }
     type Middleware = <D = any>({ socket }: FXLSockets.EventArgs<D>) => void
-    /** Clase middleware: admite `@Config`, `@Library` y `@Service`. */
+    /** Clase middleware: admite `@Config`, `@Adapter`, `@Helper` y `@Service`. */
     interface MiddlewareClass<D = any> {
       use(args: FXLSockets.EventArgs<D>): unknown
     }
